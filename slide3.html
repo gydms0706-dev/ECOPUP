@@ -143,6 +143,272 @@
       opacity: 0;
       transition: opacity 0.5s ease;
     }
+
+    body.is-overseas-exiting .slide-shell,
+    body.is-overseas-exiting #insightStage,
+    body.is-overseas-exiting .page-number,
+    body.is-overseas-exiting #skyCanvas {
+      opacity: 0 !important;
+      transition: opacity 0.42s ease !important;
+    }
+
+    #transitionCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 9999;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* INSIGHT gallery filmstrip + 22-session visual summary stage */
+    #insightStage {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      padding: clamp(148px, 16.5vh, 185px) clamp(40px, 4.4vw, 84px) clamp(58px, 7.2vh, 84px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition:
+        opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.25s,
+        transform 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.25s;
+    }
+
+    body.show-insight #insightStage {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .insight-gallery-band {
+      position: relative;
+      margin: auto calc(-1 * clamp(40px, 4.4vw, 84px));
+      padding: clamp(20px, 2.8vh, 30px) 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.11);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0.008) 50%, rgba(255, 255, 255, 0.025) 100%);
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    }
+
+    @keyframes insightScrollLeft {
+      from {
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        transform: translate3d(-50%, 0, 0);
+      }
+    }
+
+    .insight-marquee-track {
+      display: flex;
+      align-items: center;
+      gap: clamp(20px, 1.8vw, 32px);
+      width: max-content;
+      animation: insightScrollLeft 78s linear infinite;
+      animation-play-state: paused;
+      will-change: transform;
+    }
+
+    body.show-insight .insight-marquee-track {
+      animation-play-state: running;
+    }
+
+    .insight-frame {
+      position: relative;
+      flex: 0 0 auto;
+      width: clamp(320px, 24.5vw, 470px);
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.018) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 0 24px rgba(255, 255, 255, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .insight-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .insight-frame-ticks {
+      position: absolute;
+      inset: 11px;
+      pointer-events: none;
+    }
+
+    .insight-frame-ticks::before,
+    .insight-frame-ticks::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: rgba(255, 255, 255, 0.30);
+      border-style: solid;
+    }
+
+    .insight-frame-ticks::before {
+      top: 0;
+      left: 0;
+      border-width: 1.2px 0 0 1.2px;
+    }
+
+    .insight-frame-ticks::after {
+      right: 0;
+      bottom: 0;
+      border-width: 0 1.2px 1.2px 0;
+    }
+
+    .insight-frame-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: 0.28;
+    }
+
+    .insight-frame-placeholder span {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+    }
+
+    /* Bottom visual lecture count bar */
+    .insight-summary-bar {
+      width: 100%;
+      border-radius: 12px;
+      padding: clamp(20px, 2.4vh, 28px) clamp(24px, 2.6vw, 40px);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.022) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 0 28px rgba(255, 255, 255, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      display: grid;
+      grid-template-columns: auto 1px 1fr;
+      gap: clamp(20px, 2.4vw, 38px);
+      align-items: center;
+    }
+
+    .insight-total-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: clamp(210px, 15.5vw, 265px);
+    }
+
+    .insight-total-kicker {
+      font-size: clamp(0.95rem, 1.05vw, 1.18rem);
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.70);
+      letter-spacing: -0.02em;
+    }
+
+    .insight-total-value {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      line-height: 1;
+    }
+
+    .insight-total-prefix {
+      font-size: clamp(1.25rem, 1.5vw, 1.65rem);
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .insight-total-num {
+      font-size: clamp(2.5rem, 3.5vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(180deg, #ffffff 22%, #c4c4ca 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 24px rgba(255, 255, 255, 0.18);
+    }
+
+    .insight-total-unit {
+      font-size: clamp(1.25rem, 1.5vw, 1.65rem);
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .insight-bar-divider {
+      width: 1px;
+      height: clamp(88px, 11vh, 118px);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.24) 50%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .insight-domains-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(10px, 1vw, 16px);
+      align-items: stretch;
+    }
+
+    .insight-domain-card {
+      padding: clamp(12px, 1.5vh, 16px) clamp(14px, 1.2vw, 18px);
+      border-radius: 9px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.018) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1vh, 11px);
+    }
+
+    .insight-domain-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .insight-domain-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+    }
+
+    .insight-domain-title {
+      font-size: clamp(0.88rem, 0.96vw, 1.04rem);
+      font-weight: 600;
+      color: #f5f5f7;
+      letter-spacing: -0.02em;
+    }
+
+    .insight-domain-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .insight-domain-tag {
+      padding: 4px 9px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: clamp(0.76rem, 0.80vw, 0.88rem);
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.84);
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -221,7 +487,7 @@
       <g id="markersLayer"></g>
     </g>
 
-    <!-- Right-side CONNECT section: single-line subtitle + Daejeon/Gyeongsan unified cards with 2x 4:3 landscape photos -->
+    <!-- Right-side CONNECT section: single-line subtitle + Daejeon/Gyeongsan unified cards -->
     <g id="connectLayer">
       <g id="connectHeadingGroup" opacity="0">
         <text x="1848" y="104" text-anchor="end" font-family="'Pretendard', 'Noto Sans KR', sans-serif">
@@ -233,6 +499,57 @@
       </g>
       <g id="connectRowsLayer"></g>
     </g>
+
+    <!-- Right-side EXPLORE section: single-line subtitle + 2x2 cards with 1x 4:3 photo each -->
+    <g id="exploreLayer">
+      <g id="exploreHeadingGroup" opacity="0">
+        <text x="1848" y="104" text-anchor="end" font-family="'Pretendard', 'Noto Sans KR', sans-serif">
+          <tspan fill="url(#connectTitleGrad)" font-size="34" font-weight="700" letter-spacing="0.14em">EXPLORE</tspan>
+          <tspan fill="rgba(255,255,255,0.34)" font-size="25" font-weight="300">&#160;&#160;|&#160;&#160;</tspan>
+          <tspan fill="rgba(255,255,255,0.88)" font-size="27" font-weight="500" letter-spacing="-0.02em">현장에서 미래를 발견하다 - 산업 및 진로 탐색</tspan>
+        </text>
+        <rect x="880" y="135" width="968" height="1.2" fill="url(#connectRuleGrad)" />
+      </g>
+      <g id="exploreRowsLayer"></g>
+    </g>
+
+    <!-- Right-side GROW section: single-line subtitle + Pyeongchang(2 photos), Seoul(1), Cheongsong(1) -->
+    <g id="growLayer">
+      <g id="growHeadingGroup" opacity="0">
+        <text x="1848" y="104" text-anchor="end" font-family="'Pretendard', 'Noto Sans KR', sans-serif">
+          <tspan fill="url(#connectTitleGrad)" font-size="34" font-weight="700" letter-spacing="0.14em">GROW</tspan>
+          <tspan fill="rgba(255,255,255,0.34)" font-size="25" font-weight="300">&#160;&#160;|&#160;&#160;</tspan>
+          <tspan fill="rgba(255,255,255,0.88)" font-size="27" font-weight="500" letter-spacing="-0.02em">배움을 실무 역량으로 확장하다 - 교육 및 역량 강화</tspan>
+        </text>
+        <rect x="880" y="135" width="968" height="1.2" fill="url(#connectRuleGrad)" />
+      </g>
+      <g id="growRowsLayer"></g>
+    </g>
+
+    <!-- Right-side EXCHANGE section: single-line subtitle + Sejong(1), Daegu(1), Jeju wide(2 photos) -->
+    <g id="exchangeLayer">
+      <g id="exchangeHeadingGroup" opacity="0">
+        <text x="1848" y="104" text-anchor="end" font-family="'Pretendard', 'Noto Sans KR', sans-serif">
+          <tspan fill="url(#connectTitleGrad)" font-size="34" font-weight="700" letter-spacing="0.14em">EXCHANGE</tspan>
+          <tspan fill="rgba(255,255,255,0.34)" font-size="25" font-weight="300">&#160;&#160;|&#160;&#160;</tspan>
+          <tspan fill="rgba(255,255,255,0.88)" font-size="27" font-weight="500" letter-spacing="-0.02em">더 넓은 시각에서 환경을 바라보다 - 학술 및 정책 교류</tspan>
+        </text>
+        <rect x="880" y="135" width="968" height="1.2" fill="url(#connectRuleGrad)" />
+      </g>
+      <g id="exchangeRowsLayer"></g>
+    </g>
+
+    <!-- Right-side INSIGHT section: all prior map/cards clear out, leaving clean stage + INSIGHT heading -->
+    <g id="insightLayer">
+      <g id="insightHeadingGroup" opacity="0">
+        <text x="1848" y="104" text-anchor="end" font-family="'Pretendard', 'Noto Sans KR', sans-serif">
+          <tspan fill="url(#connectTitleGrad)" font-size="34" font-weight="700" letter-spacing="0.14em">INSIGHT</tspan>
+          <tspan fill="rgba(255,255,255,0.34)" font-size="25" font-weight="300">&#160;&#160;|&#160;&#160;</tspan>
+          <tspan fill="rgba(255,255,255,0.88)" font-size="27" font-weight="500" letter-spacing="-0.02em">전문가와 함께 시야를 넓히다 - 전문가 초청 특강</tspan>
+        </text>
+        <rect x="880" y="135" width="968" height="1.2" fill="url(#connectRuleGrad)" />
+      </g>
+    </g>
   </svg>
 
   <div class="slide-shell">
@@ -242,7 +559,27 @@
     </header>
   </div>
 
+  <!-- INSIGHT continuous 4:3 gallery + 22 special-lecture summary bar -->
+  <section id="insightStage" aria-label="2026 에코업 전문가 초청특강 갤러리">
+    <div class="insight-gallery-band">
+      <div id="insightMarqueeTrack" class="insight-marquee-track"></div>
+    </div>
+    <div class="insight-summary-bar">
+      <div class="insight-total-block">
+        <div class="insight-total-kicker">2026 에코업 전문가 초청특강</div>
+        <div class="insight-total-value">
+          <span class="insight-total-prefix">총</span>
+          <span class="insight-total-num">22</span>
+          <span class="insight-total-unit">회</span>
+        </div>
+      </div>
+      <div class="insight-bar-divider" aria-hidden="true"></div>
+      <div id="insightDomainsGrid" class="insight-domains-grid" aria-label="초청특강 주요 분야"></div>
+    </div>
+  </section>
+
   <div class="page-number" aria-label="슬라이드 3">03</div>
+  <canvas id="transitionCanvas" aria-hidden="true"></canvas>
 
   <script>
     (function () {
@@ -252,7 +589,7 @@
       const NEXT_SLIDE_URL = 'slide4.html';
       const SVG_NS = 'http://www.w3.org/2000/svg';
 
-      // 12 activity locations in chronological order (glowing markers only)
+      // 13 activity locations (glowing markers only)
       const ACTIVITY_POINTS = [
         { lat: 36.35, lon: 127.38 }, // 0: 대전
         { lat: 36.02, lon: 129.36 }, // 1: 포항
@@ -265,7 +602,8 @@
         { lat: 36.48, lon: 127.29 }, // 8: 세종
         { lat: 35.83, lon: 128.75 }, // 9: 경산
         { lat: 33.50, lon: 126.53 }, // 10: 제주도
-        { lat: 37.54, lon: 127.08 }  // 11: 서울 건국대학교
+        { lat: 37.54, lon: 127.08 }, // 11: 서울 건국대학교
+        { lat: 37.37, lon: 128.39 }  // 12: 평창
       ];
 
       const CONNECT_ROWS = [
@@ -284,6 +622,154 @@
           photos: ['images/coffee-1.jpg', 'images/coffee-2.jpg']
         }
       ];
+
+      const EXPLORE_CARDS = [
+        {
+          pointIdx: 8, // 세종
+          region: '세종',
+          title: '2026 에코업(業) 페어',
+          cardX: 880,
+          cardY: 164,
+          titleSize: 22,
+          route: 'top-left',
+          photos: []
+        },
+        {
+          pointIdx: 1, // 포항
+          region: '포항',
+          title: '포스코 견학',
+          cardX: 1384,
+          cardY: 164,
+          titleSize: 22,
+          route: 'top-right',
+          photos: ['images/posco.jpg']
+        },
+        {
+          pointIdx: 2, // 창원
+          region: '창원',
+          title: '두산에너빌리티 견학',
+          cardX: 880,
+          cardY: 594,
+          titleSize: 22,
+          route: 'bot-left',
+          photos: ['images/doosan.jpg']
+        },
+        {
+          pointIdx: 5, // 지리산
+          region: '지리산',
+          title: '하계 청정에너지 직무(Career) Camp',
+          cardX: 1384,
+          cardY: 594,
+          titleSize: 18.5,
+          pillW: 72,
+          route: 'bot-right',
+          photos: ['images/jirisan.jpg']
+        }
+      ];
+
+      const GROW_CARDS = [
+        {
+          pointIdx: 12, // 평창
+          region: '평창',
+          title: '제5회 CO-WEEK ACADEMY (코위크 아카데미)',
+          cardX: 880,
+          cardY: 164,
+          cardW: 968,
+          padX: 84,
+          titleSize: 25,
+          pillW: 66,
+          route: 'grow-top',
+          photos: ['images/coweek-1.jpg', 'images/coweek-2.jpg']
+        },
+        {
+          pointIdx: 11, // 서울 건대
+          region: '서울',
+          title: '에코업 분석장비 교육 및 실습 아카데미',
+          cardX: 880,
+          cardY: 594,
+          cardW: 464,
+          padX: 40,
+          titleSize: 18,
+          pillW: 60,
+          route: 'grow-bot-left',
+          photos: []
+        },
+        {
+          pointIdx: 3, // 청송
+          region: '청송',
+          title: 'SW·HUSS·COSS 공동 AI 융합 해커톤',
+          cardX: 1384,
+          cardY: 594,
+          cardW: 464,
+          padX: 40,
+          titleSize: 17.5,
+          pillW: 60,
+          route: 'grow-bot-right',
+          photos: ['images/hackathon.jpg']
+        }
+      ];
+
+      const EXCHANGE_CARDS = [
+        {
+          pointIdx: 8, // 세종
+          region: '세종',
+          title: '단분야 혁신융합대학사업 2026 COSS 국회토론회',
+          cardX: 880,
+          cardY: 164,
+          cardW: 464,
+          padX: 40,
+          headerPadX: 22,
+          titleSize: 16.5,
+          pillW: 56,
+          route: 'ex-top-left',
+          photos: ['images/forum-sejong.jpg']
+        },
+        {
+          pointIdx: 6, // 대구
+          region: '대구',
+          title: '대한민국 국제물주간 2026',
+          cardX: 1384,
+          cardY: 164,
+          cardW: 464,
+          padX: 40,
+          titleSize: 22,
+          pillW: 60,
+          route: 'ex-top-right',
+          photos: ['images/water-daegu.jpg']
+        },
+        {
+          pointIdx: 10, // 제주도
+          region: '제주도',
+          title: '대한상하수도학회·한국물환경학회 2026 공동포럼',
+          cardX: 880,
+          cardY: 594,
+          cardW: 968,
+          padX: 84,
+          titleSize: 24,
+          pillW: 72,
+          route: 'ex-bot-wide',
+          photos: ['images/jeju-1.jpg', 'images/jeju-2.jpg']
+        }
+      ];
+      // Landscape 4:3 photos for INSIGHT horizontal gallery (add 'images/...' paths when ready)
+      const INSIGHT_PHOTOS = [
+        'images/insight-01.jpg',
+        'images/insight-02.jpg',
+        'images/insight-03.jpg',
+        'images/insight-04.jpg',
+        'images/insight-05.jpg',
+        'images/insight-06.jpg',
+        'images/insight-07.jpg',
+        'images/insight-08.jpg',
+        'images/insight-09.jpg',
+        'images/insight-10.jpg',
+        'images/insight-11.jpg',
+        'images/insight-12.jpg',
+        'images/insight-13.jpg',
+        'images/insight-14.jpg',
+        'images/insight-15.jpg'
+      ];
+      const INSIGHT_SLOT_COUNT = 8;
       // Offline fallback polygons if CDN is unreachable
       const FALLBACK_POLYS = [
         [[124.3,40],[126.3,37.6],[126.1,34.8],[127.7,34.6],[129.4,35.5],[129.4,37.1],[127.6,39.9],[130.6,42.3],[128.2,42],[124.3,40]],
@@ -313,6 +799,13 @@
       const markersLayer = document.getElementById('markersLayer');
       const connectHeadingGroup = document.getElementById('connectHeadingGroup');
       const connectRowsLayer = document.getElementById('connectRowsLayer');
+      const exploreHeadingGroup = document.getElementById('exploreHeadingGroup');
+      const exploreRowsLayer = document.getElementById('exploreRowsLayer');
+      const growHeadingGroup = document.getElementById('growHeadingGroup');
+      const growRowsLayer = document.getElementById('growRowsLayer');
+      const exchangeHeadingGroup = document.getElementById('exchangeHeadingGroup');
+      const exchangeRowsLayer = document.getElementById('exchangeRowsLayer');
+      const insightHeadingGroup = document.getElementById('insightHeadingGroup');
 
       let sw = 0;
       let sh = 0;
@@ -322,10 +815,21 @@
       let japanRevealedAt = 0;
       let connectHeadingAt = 0;
       let connectItemsAt = 0;
+      let exploreAt = 0;
+      let growAt = 0;
+      let exchangeAt = 0;
+      let insightAt = 0;
       let isGlobeRevealed = false;
       let isLeftShifted = false;
       let isConnectHeadingRevealed = false;
       let isConnectItemsRevealed = false;
+      let isExploreRevealed = false;
+      let isGrowRevealed = false;
+      let isExchangeRevealed = false;
+      let isInsightRevealed = false;
+      let isOverseasTransition = false;
+      let overseasAt = 0;
+      const OVERSEAS_DURATION_MS = 4600;
       let shiftFromVal = 0;
       let shiftTargetVal = 0;
       let shiftAnimStart = 0;
@@ -341,6 +845,9 @@
       let japanBridgeArcs = [];
       let markerObjs = [];
       let connectRowObjs = [];
+      let exploreCardObjs = [];
+      let growCardObjs = [];
+      let exchangeCardObjs = [];
       let dotsReady = false;
       let rafId = null;
 
@@ -498,8 +1005,9 @@
             );
             const dJapan = Math.hypot((lon - 137.8) * 0.72, lat - 36.8);
             const wJapan = Math.exp(-(dJapan * dJapan) / (6.6 * 6.6));
+            const edgeFade = Math.max(0, Math.min(1, (lat - 22) / 5.0, (52 - lat) / 5.0, (lon - 114) / 6.0, (156 - lon) / 6.0));
             const el = svgEl('circle', { r: '1.35', fill: '#ffffff', opacity: '0' }, detailDotsLayer);
-            detailDotItems.push({ lat, lon, el, wKorea, wJapan });
+            detailDotItems.push({ lat, lon, el, wKorea, wJapan, edgeFade });
           }
         }
       }
@@ -535,37 +1043,35 @@
           return { pt, order, g, ripple, halo, core };
         });
 
-        // Build right-side CONNECT container cards (event title + 2x landscape 4:3 photos inside each card)
-        connectRowsLayer.innerHTML = '';
-        connectRowObjs = CONNECT_ROWS.map((cfg, rowIndex) => {
-          const pt = ACTIVITY_POINTS[cfg.pointIdx];
-          const cardX = 956;
-          const cardW = 892;
-          const cardH = 402;
-          const cardY = cfg.rowY;
+        // Shared builder for luminous monochrome card shells & 4:3 landscape photo slots
+        function createCardShell(parent, opts) {
+          const {
+            cardX, cardY, cardW, cardH, padX, region, title, titleSize,
+            pillW = 66, dividerY = 73,
+            portX = cardX, portY = cardY + cardH / 2,
+            lineStroke = 'rgba(255,255,255,0.86)', lineWidth = '1.35', lineGlowOpacity = '0.34'
+          } = opts;
           const rowCy = cardY + cardH / 2;
-          const elbowX = 824;
 
           const lineGlow = svgEl('path', {
             fill: 'none',
-            stroke: 'rgba(255,255,255,0.34)',
-            'stroke-width': '3.0',
+            stroke: `rgba(255,255,255,${lineGlowOpacity})`,
+            'stroke-width': '2.6',
             'stroke-linecap': 'round',
             'stroke-linejoin': 'round',
             filter: 'url(#arcSoftGlow)'
-          }, connectRowsLayer);
+          }, parent);
 
           const lineEl = svgEl('path', {
             fill: 'none',
-            stroke: 'rgba(255,255,255,0.86)',
-            'stroke-width': '1.35',
+            stroke: lineStroke,
+            'stroke-width': lineWidth,
             'stroke-linecap': 'round',
             'stroke-linejoin': 'round'
-          }, connectRowsLayer);
+          }, parent);
 
-          const rowGroup = svgEl('g', { opacity: '0' }, connectRowsLayer);
+          const rowGroup = svgEl('g', { opacity: '0' }, parent);
 
-          // Glowing outer container border
           svgEl('rect', {
             x: String(cardX),
             y: String(cardY),
@@ -579,7 +1085,6 @@
             filter: 'url(#boxBorderGlow)'
           }, rowGroup);
 
-          // Main luminous glass container card (holds event title + two landscape photos)
           svgEl('rect', {
             x: String(cardX),
             y: String(cardY),
@@ -591,28 +1096,27 @@
             'stroke-width': '1.3'
           }, rowGroup);
 
-          // Glowing connector port dot on card left edge
-          svgEl('circle', { cx: String(cardX), cy: String(rowCy), r: '10', fill: 'url(#dotHaloGrad)' }, rowGroup);
-          svgEl('circle', { cx: String(cardX), cy: String(rowCy), r: '3.0', fill: '#ffffff' }, rowGroup);
+          svgEl('circle', { cx: String(portX), cy: String(portY), r: '8', fill: 'url(#dotHaloGrad)' }, rowGroup);
+          svgEl('circle', { cx: String(portX), cy: String(portY), r: '2.6', fill: '#ffffff' }, rowGroup);
 
-          // Vertical monochrome edge accent bar
+          if (portX === cardX) {
+            svgEl('rect', {
+              x: String(cardX + 1.5),
+              y: String(cardY + 22),
+              width: '2.5',
+              height: String(cardH - 44),
+              rx: '1.2',
+              fill: 'rgba(255,255,255,0.85)',
+              filter: 'url(#arcSoftGlow)'
+            }, rowGroup);
+          }
+
+          const innerX = cardX + padX;
+          const hInnerX = cardX + (opts.headerPadX != null ? opts.headerPadX : padX);
           svgEl('rect', {
-            x: String(cardX + 1.5),
-            y: String(cardY + 22),
-            width: '2.5',
-            height: String(cardH - 44),
-            rx: '1.2',
-            fill: 'rgba(255,255,255,0.85)',
-            filter: 'url(#arcSoftGlow)'
-          }, rowGroup);
-
-          const innerX = cardX + 48;
-
-          // Region badge pill inside card header
-          svgEl('rect', {
-            x: String(innerX),
+            x: String(hInnerX),
             y: String(cardY + 25),
-            width: '66',
+            width: String(pillW),
             height: '32',
             rx: '6',
             fill: 'rgba(255,255,255,0.08)',
@@ -621,7 +1125,7 @@
           }, rowGroup);
 
           const regionEl = svgEl('text', {
-            x: String(innerX + 33),
+            x: String(hInnerX + pillW / 2),
             y: String(cardY + 46),
             'text-anchor': 'middle',
             fill: 'rgba(255,255,255,0.88)',
@@ -630,102 +1134,295 @@
             'font-weight': '600',
             'letter-spacing': '0.06em'
           }, rowGroup);
-          regionEl.textContent = cfg.region;
+          regionEl.textContent = region;
 
-          // Event title right next to region badge at card top
           const titleEl = svgEl('text', {
-            x: String(innerX + 82),
-            y: String(cardY + 50),
+            x: String(hInnerX + pillW + 12),
+            y: String(cardY + 49),
             fill: '#f5f5f7',
             'font-family': "'Pretendard', 'Noto Sans KR', sans-serif",
-            'font-size': '27',
+            'font-size': String(titleSize),
             'font-weight': '600',
             'letter-spacing': '-0.025em'
           }, rowGroup);
-          titleEl.textContent = cfg.title;
+          titleEl.textContent = title;
 
-          // Subtle header divider line inside card
           svgEl('line', {
             x1: String(innerX),
-            y1: String(cardY + 73),
-            x2: String(cardX + cardW - 48),
-            y2: String(cardY + 73),
+            y1: String(cardY + dividerY),
+            x2: String(cardX + cardW - padX),
+            y2: String(cardY + dividerY),
             stroke: 'rgba(255,255,255,0.14)',
             'stroke-width': '1'
           }, rowGroup);
 
-          // Two landscape 4:3 photo boxes (384 x 288 each) underneath event title inside card
-          [0, 1].forEach((pIdx) => {
-            const pw = 384;
-            const ph = 288;
-            const px = innerX + pIdx * (pw + 28);
-            const py = cardY + 90;
-            const photoSrc = cfg.photos && cfg.photos[pIdx];
+          return { lineGlow, lineEl, rowGroup, innerX, rowCy, portX, portY };
+        }
 
+        function appendPhotoSlot(rowGroup, px, py, pw, ph, photoSrc, clipId) {
+          svgEl('rect', {
+            x: String(px),
+            y: String(py),
+            width: String(pw),
+            height: String(ph),
+            rx: '8',
+            fill: 'rgba(255,255,255,0.035)',
+            stroke: 'rgba(255,255,255,0.28)',
+            'stroke-width': '1.15'
+          }, rowGroup);
+
+          const tick = 12;
+          const pad = 10;
+          svgEl('path', {
+            d: `M${px + pad},${py + pad + tick} L${px + pad},${py + pad} L${px + pad + tick},${py + pad} M${px + pw - pad - tick},${py + ph - pad} L${px + pw - pad},${py + ph - pad} L${px + pw - pad},${py + ph - pad - tick}`,
+            fill: 'none',
+            stroke: 'rgba(255,255,255,0.30)',
+            'stroke-width': '1.1'
+          }, rowGroup);
+
+          if (photoSrc) {
+            const cp = svgEl('clipPath', { id: clipId }, rowGroup);
+            svgEl('rect', { x: String(px + 1), y: String(py + 1), width: String(pw - 2), height: String(ph - 2), rx: '7' }, cp);
+            svgEl('image', {
+              href: photoSrc,
+              x: String(px),
+              y: String(py),
+              width: String(pw),
+              height: String(ph),
+              preserveAspectRatio: 'xMidYMid slice',
+              'clip-path': `url(#${clipId})`
+            }, rowGroup);
             svgEl('rect', {
               x: String(px),
               y: String(py),
               width: String(pw),
               height: String(ph),
               rx: '8',
-              fill: 'rgba(255,255,255,0.035)',
-              stroke: 'rgba(255,255,255,0.28)',
-              'stroke-width': '1.15'
-            }, rowGroup);
-
-            const tick = 12;
-            const pad = 10;
-            svgEl('path', {
-              d: `M${px + pad},${py + pad + tick} L${px + pad},${py + pad} L${px + pad + tick},${py + pad} M${px + pw - pad - tick},${py + ph - pad} L${px + pw - pad},${py + ph - pad} L${px + pw - pad},${py + ph - pad - tick}`,
               fill: 'none',
-              stroke: 'rgba(255,255,255,0.30)',
-              'stroke-width': '1.1'
+              stroke: 'rgba(255,255,255,0.34)',
+              'stroke-width': '1.25'
             }, rowGroup);
+          } else {
+            const phIcon = svgEl('g', { opacity: '0.24', transform: `translate(${px + pw / 2}, ${py + ph / 2 - 8})` }, rowGroup);
+            svgEl('rect', { x: '-24', y: '-18', width: '48', height: '36', rx: '4', fill: 'none', stroke: '#ffffff', 'stroke-width': '1.6' }, phIcon);
+            svgEl('circle', { cx: '-9', cy: '-5', r: '4', fill: 'none', stroke: '#ffffff', 'stroke-width': '1.5' }, phIcon);
+            svgEl('path', { d: 'M-20,12 L-6,-1 L4,8 L11,2 L20,12', fill: 'none', stroke: '#ffffff', 'stroke-width': '1.5', 'stroke-linejoin': 'round' }, phIcon);
 
-            if (photoSrc) {
-              const clipId = `photoClip_${rowIndex}_${pIdx}`;
-              const cp = svgEl('clipPath', { id: clipId }, rowGroup);
-              svgEl('rect', { x: String(px + 1), y: String(py + 1), width: String(pw - 2), height: String(ph - 2), rx: '7' }, cp);
-              svgEl('image', {
-                href: photoSrc,
-                x: String(px),
-                y: String(py),
-                width: String(pw),
-                height: String(ph),
-                preserveAspectRatio: 'xMidYMid slice',
-                'clip-path': `url(#${clipId})`
-              }, rowGroup);
-              svgEl('rect', {
-                x: String(px),
-                y: String(py),
-                width: String(pw),
-                height: String(ph),
-                rx: '8',
-                fill: 'none',
-                stroke: 'rgba(255,255,255,0.34)',
-                'stroke-width': '1.25'
-              }, rowGroup);
-            } else {
-              const phIcon = svgEl('g', { opacity: '0.24', transform: `translate(${px + pw / 2}, ${py + ph / 2 - 8})` }, rowGroup);
-              svgEl('rect', { x: '-24', y: '-18', width: '48', height: '36', rx: '4', fill: 'none', stroke: '#ffffff', 'stroke-width': '1.6' }, phIcon);
-              svgEl('circle', { cx: '-9', cy: '-5', r: '4', fill: 'none', stroke: '#ffffff', 'stroke-width': '1.5' }, phIcon);
-              svgEl('path', { d: 'M-20,12 L-6,-1 L4,8 L11,2 L20,12', fill: 'none', stroke: '#ffffff', 'stroke-width': '1.5', 'stroke-linejoin': 'round' }, phIcon);
+            const ratioLabel = svgEl('text', {
+              x: String(px + pw / 2),
+              y: String(py + ph / 2 + 30),
+              'text-anchor': 'middle',
+              fill: 'rgba(255,255,255,0.24)',
+              'font-family': "'Pretendard', sans-serif",
+              'font-size': '13',
+              'letter-spacing': '0.16em'
+            }, rowGroup);
+            ratioLabel.textContent = '4 : 3';
+          }
+        }
 
-              const ratioLabel = svgEl('text', {
-                x: String(px + pw / 2),
-                y: String(py + ph / 2 + 30),
-                'text-anchor': 'middle',
-                fill: 'rgba(255,255,255,0.24)',
-                'font-family': "'Pretendard', sans-serif",
-                'font-size': '13',
-                'letter-spacing': '0.16em'
-              }, rowGroup);
-              ratioLabel.textContent = '4 : 3';
-            }
+        // Build right-side CONNECT container cards (event title + 2x landscape 4:3 photos inside each card)
+        connectRowsLayer.innerHTML = '';
+        connectRowObjs = CONNECT_ROWS.map((cfg, rowIndex) => {
+          const pt = ACTIVITY_POINTS[cfg.pointIdx];
+          const shell = createCardShell(connectRowsLayer, {
+            cardX: 956,
+            cardY: cfg.rowY,
+            cardW: 892,
+            cardH: 402,
+            padX: 48,
+            region: cfg.region,
+            title: cfg.title,
+            titleSize: 27
           });
 
-          return { pt, rowIndex, elbowX, portX: cardX, rowCy, lineGlow, lineEl, rowGroup };
+          [0, 1].forEach((pIdx) => {
+            appendPhotoSlot(shell.rowGroup, shell.innerX + pIdx * 412, cfg.rowY + 90, 384, 288, cfg.photos && cfg.photos[pIdx], `photoClip_${rowIndex}_${pIdx}`);
+          });
+
+          return { pt, elbowX: 824, portX: 956, rowCy: shell.rowCy, lineGlow: shell.lineGlow, lineEl: shell.lineEl, rowGroup: shell.rowGroup };
         });
+
+        // Build right-side EXPLORE 2x2 grid cards (event title + 1x landscape 4:3 photo inside each card)
+        exploreRowsLayer.innerHTML = '';
+        exploreCardObjs = EXPLORE_CARDS.map((cfg, cardIndex) => {
+          const pt = ACTIVITY_POINTS[cfg.pointIdx];
+          const isRightCol = cfg.route === 'top-right' || cfg.route === 'bot-right';
+          const portX = isRightCol ? cfg.cardX + 52 : cfg.cardX;
+          const portY = isRightCol ? cfg.cardY + 398 : cfg.cardY + 199;
+          const shell = createCardShell(exploreRowsLayer, {
+            cardX: cfg.cardX,
+            cardY: cfg.cardY,
+            cardW: 464,
+            cardH: 398,
+            padX: 40,
+            region: cfg.region,
+            title: cfg.title,
+            titleSize: cfg.titleSize,
+            pillW: cfg.pillW || 62,
+            dividerY: 72,
+            portX,
+            portY,
+            lineStroke: 'rgba(255,255,255,0.52)',
+            lineWidth: '1.05',
+            lineGlowOpacity: '0.16'
+          });
+
+          appendPhotoSlot(shell.rowGroup, shell.innerX, cfg.cardY + 88, 384, 288, cfg.photos && cfg.photos[0], `exploreClip_${cardIndex}`);
+
+          return { pt, route: cfg.route, portX, portY, rowCy: shell.rowCy, lineGlow: shell.lineGlow, lineEl: shell.lineEl, rowGroup: shell.rowGroup };
+        });
+
+        // Build right-side GROW cards: Top wide Pyeongchang(2 photos), Bottom Seoul(1) & Cheongsong(1)
+        growRowsLayer.innerHTML = '';
+        growCardObjs = GROW_CARDS.map((cfg, cardIndex) => {
+          const pt = ACTIVITY_POINTS[cfg.pointIdx];
+          const isTopWide = cfg.route === 'grow-top';
+          const isBotRight = cfg.route === 'grow-bot-right';
+          const portX = isBotRight ? cfg.cardX + 52 : cfg.cardX;
+          const portY = isBotRight ? cfg.cardY : cfg.cardY + 199;
+          const shell = createCardShell(growRowsLayer, {
+            cardX: cfg.cardX,
+            cardY: cfg.cardY,
+            cardW: cfg.cardW,
+            cardH: 398,
+            padX: cfg.padX,
+            region: cfg.region,
+            title: cfg.title,
+            titleSize: cfg.titleSize,
+            pillW: cfg.pillW,
+            dividerY: 72,
+            portX,
+            portY,
+            lineStroke: 'rgba(255,255,255,0.52)',
+            lineWidth: '1.05',
+            lineGlowOpacity: '0.16'
+          });
+
+          if (isTopWide) {
+            [0, 1].forEach((pIdx) => {
+              appendPhotoSlot(shell.rowGroup, shell.innerX + pIdx * 416, cfg.cardY + 88, 384, 288, cfg.photos && cfg.photos[pIdx], `growClip_${cardIndex}_${pIdx}`);
+            });
+          } else {
+            appendPhotoSlot(shell.rowGroup, shell.innerX, cfg.cardY + 88, 384, 288, cfg.photos && cfg.photos[0], `growClip_${cardIndex}_0`);
+          }
+
+          return { pt, route: cfg.route, portX, portY, rowCy: shell.rowCy, lineGlow: shell.lineGlow, lineEl: shell.lineEl, rowGroup: shell.rowGroup };
+        });
+
+        // Build right-side EXCHANGE cards: Top Sejong(1) & Daegu(1), Bottom wide Jeju(2 photos)
+        exchangeRowsLayer.innerHTML = '';
+        exchangeCardObjs = EXCHANGE_CARDS.map((cfg, cardIndex) => {
+          const pt = ACTIVITY_POINTS[cfg.pointIdx];
+          const isBotWide = cfg.route === 'ex-bot-wide';
+          const isTopRight = cfg.route === 'ex-top-right';
+          const portX = isTopRight ? cfg.cardX + 52 : cfg.cardX;
+          const portY = isTopRight ? cfg.cardY + 398 : cfg.cardY + 199;
+          const shell = createCardShell(exchangeRowsLayer, {
+            cardX: cfg.cardX,
+            cardY: cfg.cardY,
+            cardW: cfg.cardW,
+            cardH: 398,
+            padX: cfg.padX,
+            headerPadX: cfg.headerPadX,
+            region: cfg.region,
+            title: cfg.title,
+            titleSize: cfg.titleSize,
+            pillW: cfg.pillW,
+            dividerY: 72,
+            portX,
+            portY,
+            lineStroke: 'rgba(255,255,255,0.52)',
+            lineWidth: '1.05',
+            lineGlowOpacity: '0.16'
+          });
+
+          if (isBotWide) {
+            [0, 1].forEach((pIdx) => {
+              appendPhotoSlot(shell.rowGroup, shell.innerX + pIdx * 416, cfg.cardY + 88, 384, 288, cfg.photos && cfg.photos[pIdx], `exClip_${cardIndex}_${pIdx}`);
+            });
+          } else {
+            appendPhotoSlot(shell.rowGroup, shell.innerX, cfg.cardY + 88, 384, 288, cfg.photos && cfg.photos[0], `exClip_${cardIndex}_0`);
+          }
+
+          return { pt, route: cfg.route, portX, portY, rowCy: shell.rowCy, lineGlow: shell.lineGlow, lineEl: shell.lineEl, rowGroup: shell.rowGroup };
+        });
+
+        // Build INSIGHT infinite leftward 4:3 filmstrip gallery + 10/12 visual session cells
+        const marqueeTrack = document.getElementById('insightMarqueeTrack');
+        if (marqueeTrack) {
+          marqueeTrack.innerHTML = '';
+          const totalSlots = Math.max(INSIGHT_SLOT_COUNT, INSIGHT_PHOTOS.length);
+          const createFrameEl = (idx) => {
+            const frame = document.createElement('div');
+            frame.className = 'insight-frame';
+            const photoSrc = INSIGHT_PHOTOS[idx];
+            if (photoSrc) {
+              const img = document.createElement('img');
+              img.src = photoSrc;
+              img.alt = `2026 에코업 전문가 초청특강 ${idx + 1}`;
+              frame.appendChild(img);
+            } else {
+              const ph = document.createElement('div');
+              ph.className = 'insight-frame-placeholder';
+              ph.innerHTML = '<svg width="52" height="40" viewBox="0 0 48 36" fill="none" stroke="#ffffff" stroke-width="1.5"><rect x="2" y="2" width="44" height="32" rx="4"/><circle cx="15" cy="13" r="3.6"/><path d="M5,29 L18,17 L27,25 L34,19 L43,29" stroke-linejoin="round"/></svg><span>4 : 3</span>';
+              frame.appendChild(ph);
+            }
+            const ticks = document.createElement('div');
+            ticks.className = 'insight-frame-ticks';
+            frame.appendChild(ticks);
+            return frame;
+          };
+          for (let pass = 0; pass < 2; pass++) {
+            for (let i = 0; i < totalSlots; i++) {
+              marqueeTrack.appendChild(createFrameEl(i));
+            }
+          }
+        }
+
+        const INSIGHT_DOMAINS = [
+          {
+            title: 'AI·데이터 분석',
+            tags: ['수질예측 AI', '딥러닝 기반 생태독성 예측', '도시환경 데이터 분석']
+          },
+          {
+            title: '수질 및 수처리',
+            tags: ['녹조 관리', '과불화화합물', '하수처리수 재이용', '수리·수질 모델링']
+          },
+          {
+            title: '환경기술 및 기후변화',
+            tags: ['대체 플라스틱', '미세플라스틱', '폐기물 에너지화', '온실가스 감축']
+          },
+          {
+            title: '환경산업 및 진로',
+            tags: ['물산업 엔지니어링', '환경영향평가', '환경산업 동향과 전망']
+          }
+        ];
+
+        const domainsGrid = document.getElementById('insightDomainsGrid');
+        if (domainsGrid) {
+          domainsGrid.innerHTML = '';
+          INSIGHT_DOMAINS.forEach((d) => {
+            const card = document.createElement('div');
+            card.className = 'insight-domain-card';
+
+            const head = document.createElement('div');
+            head.className = 'insight-domain-head';
+            head.innerHTML = `<span class="insight-domain-dot" aria-hidden="true"></span><span class="insight-domain-title">${d.title}</span>`;
+            card.appendChild(head);
+
+            const tagsWrap = document.createElement('div');
+            tagsWrap.className = 'insight-domain-tags';
+            d.tags.forEach((tag) => {
+              const pill = document.createElement('span');
+              pill.className = 'insight-domain-tag';
+              pill.textContent = tag;
+              tagsWrap.appendChild(pill);
+            });
+            card.appendChild(tagsWrap);
+            domainsGrid.appendChild(card);
+          });
+        }
       }
 
       // 3D orthographic projection with smooth zoom-in magnification onto East Asia (Korea + Japan)
@@ -765,32 +1462,55 @@
         const jElapsed = isJapanRevealed ? Math.max(0, (now - japanRevealedAt) / 1000) : 0;
         const japanT = isJapanRevealed ? easeInOutCubic(Math.min(1, jElapsed / 1.35)) : 0;
 
-        // Stage 2 (next Spacebar): shrink & glide the entire globe smoothly left while preserving exact design
-        const shiftRaw = shiftAnimStart > 0 ? Math.max(0, Math.min(1, (now - shiftAnimStart) / 950)) : 1;
-        currentShiftVal = shiftFromVal + (shiftTargetVal - shiftFromVal) * easeInOutCubic(shiftRaw);
-        const gScale = 1.0 + (0.68 - 1.0) * currentShiftVal;
-        const gCx = CX + (405 - CX) * currentShiftVal;
-        const gCy = CY + (585 - CY) * currentShiftVal;
-        globeTransformGroup.setAttribute(
-          'transform',
-          `translate(${gCx.toFixed(1)}, ${gCy.toFixed(1)}) scale(${gScale.toFixed(4)}) translate(${-CX}, ${-CY})`
-        );
+        // Overseas transition choreography (Slide 3 INSIGHT -> Japan Program on Slide 4)
+        let ovProg = 0;
+        let ovPose = null;
+        let gScale = 1.0;
+        let gCx = CX;
+        let gCy = CY;
+        if (isOverseasTransition) {
+          ovProg = clamp01((now - overseasAt) / OVERSEAS_DURATION_MS);
+          ovPose = getOverseasPose(ovProg);
+          globeTransformGroup.setAttribute('transform', '');
+          globeTransformGroup.setAttribute('opacity', ovPose.globeAlpha.toFixed(3));
+        } else {
+          // Stage 2 (next Spacebar): shrink & glide the entire globe smoothly left while preserving exact design
+          const shiftRaw = shiftAnimStart > 0 ? Math.max(0, Math.min(1, (now - shiftAnimStart) / 950)) : 1;
+          currentShiftVal = shiftFromVal + (shiftTargetVal - shiftFromVal) * easeInOutCubic(shiftRaw);
+          gScale = 1.0 + (0.68 - 1.0) * currentShiftVal;
+          gCx = CX + (405 - CX) * currentShiftVal;
+          gCy = CY + (585 - CY) * currentShiftVal;
+          globeTransformGroup.setAttribute(
+            'transform',
+            `translate(${gCx.toFixed(1)}, ${gCy.toFixed(1)}) scale(${gScale.toFixed(4)}) translate(${-CX}, ${-CY})`
+          );
+        }
+
+        // Step 8 (INSIGHT): everything disappears cleanly (globe + EXCHANGE fade out together)
+        const stageClearFade = isInsightRevealed
+          ? Math.max(0, 1 - easeInOutCubic(Math.min(1, Math.max(0, (now - insightAt) / 420))))
+          : 1;
+        if (!isOverseasTransition) {
+          globeTransformGroup.setAttribute('opacity', stageClearFade.toFixed(3));
+        }
 
         // Smooth camera transition:
         // Stage 1: wide world -> tightly zoom onto South Korea ONLY (127.6E, 35.9N, 9.2x)
-        // Stage 2 (next Spacebar): smoothly pan/zoom out to Korea + Japan (134.2E, 38.0N, 5.1x)
+        // Stage 2 (Japan): smoothly pan/zoom out to Korea + Japan (134.2E, 38.0N, 5.1x)
+        // Overseas exit: center globe pulls out from Korea -> rotates East across sea -> settles on Japan before dimming to black
         const zoomRaw = Math.max(0, Math.min(1, (mElapsed - 0.32) / 1.75));
-        const zoomT = easeInOutCubic(zoomRaw);
+        const zoomT = isOverseasTransition ? 1 : easeInOutCubic(zoomRaw);
 
-        const koreaLon = 127.6 + (134.2 - 127.6) * japanT;
-        const koreaLat = 35.9 + (38.0 - 35.9) * japanT;
-        const targetZoom = 9.2 + (5.10 - 9.2) * japanT;
-
-        const swayAmp = (0.55 + (1.15 - 0.55) * japanT) * zoomT;
-        const sway = Math.sin(mElapsed * 0.45) * swayAmp;
-        const centerLon = 98.0 + (koreaLon - 98.0) * zoomT + sway;
-        const centerLat = 28.0 + (koreaLat - 28.0) * zoomT;
-        const zoomScale = 1.0 + (targetZoom - 1.0) * zoomT;
+        const activeJapanBlend = isOverseasTransition ? ovPose.japanBlend : japanT;
+        const centerLon = isOverseasTransition
+          ? ovPose.centerLon
+          : 98.0 + ((127.6 + (134.2 - 127.6) * japanT) - 98.0) * zoomT + Math.sin(mElapsed * 0.45) * ((0.55 + (1.15 - 0.55) * japanT) * zoomT);
+        const centerLat = isOverseasTransition
+          ? ovPose.centerLat
+          : 28.0 + ((35.9 + (38.0 - 35.9) * japanT) - 28.0) * zoomT;
+        const zoomScale = isOverseasTransition
+          ? ovPose.zoomScale
+          : 1.0 + ((9.2 + (5.10 - 9.2) * japanT) - 1.0) * zoomT;
 
         const project = makeOrthoProjector(centerLon, centerLat, zoomScale);
 
@@ -823,8 +1543,10 @@
           gr.el.setAttribute('d', d);
         }
 
-        // 2. Project coarse global dots (fade smoothly out in East Asia box as detail dots appear)
-        const detailFade = Math.max(0, Math.min(1, (zoomT - 0.3) / 0.55));
+        // 2. Project coarse global dots (feather smoothly into high-res East Asia dots with zero box edge)
+        const detailFade = isOverseasTransition
+          ? clamp01((zoomScale - 1.95) / 0.85)
+          : Math.max(0, Math.min(1, (zoomT - 0.3) / 0.55));
         for (let i = 0; i < globalDotItems.length; i++) {
           const item = globalDotItems[i];
           const p = project(item.lon, item.lat);
@@ -837,7 +1559,10 @@
             item.el.setAttribute('opacity', '0');
             continue;
           }
-          const boxFade = item.inZoomBox ? 1 - detailFade : 1;
+          const boxWeight = item.inZoomBox
+            ? (isOverseasTransition ? Math.max(0, Math.min(1, (item.lat - 22) / 5.0, (52 - item.lat) / 5.0, (item.lon - 114) / 6.0, (156 - item.lon) / 6.0)) : 1)
+            : 0;
+          const boxFade = 1 - detailFade * boxWeight;
           const depthAlpha = (0.16 + 0.58 * Math.pow(p.z, 0.8)) * boxFade;
           if (depthAlpha < 0.02) {
             item.el.setAttribute('opacity', '0');
@@ -862,9 +1587,10 @@
             }
             const rimNorm = distFromCenter / GLOBE_R;
             const sphereFade = Math.pow(Math.max(0, 1 - rimNorm * rimNorm * 0.56), 0.28);
-            const focus = Math.max(item.wKorea, item.wJapan * japanT);
+            const focus = Math.max(item.wKorea * (isOverseasTransition ? 1 - activeJapanBlend * 0.45 : 1), item.wJapan * activeJapanBlend);
             const base = 0.44 + 0.46 * focus;
-            const alpha = base * detailFade * sphereFade * (0.48 + 0.52 * p.z);
+            const boxMask = isOverseasTransition ? item.edgeFade : 1;
+            const alpha = base * detailFade * boxMask * sphereFade * (0.48 + 0.52 * p.z);
             const r = 1.24 + 0.58 * focus + 0.26 * sphereFade;
             item.el.setAttribute('cx', p.x.toFixed(1));
             item.el.setAttribute('cy', p.y.toFixed(1));
@@ -884,7 +1610,9 @@
           const m = markerObjs[i];
           let sinceLand = -1;
           if (m.pt.isJapan) {
-            if (isJapanRevealed) {
+            if (isOverseasTransition) {
+              sinceLand = (ovProg - 0.56) * (OVERSEAS_DURATION_MS / 1000);
+            } else if (isJapanRevealed) {
               sinceLand = jElapsed - 0.95;
             }
           } else {
@@ -914,21 +1642,90 @@
           }
         }
 
-        // 5. Right-side CONNECT heading fade & subtle rise (Step 3)
-        if (isConnectHeadingRevealed) {
+        if (isOverseasTransition) {
+          const hideIn = Math.max(0, 1 - ovProg / 0.14);
+          insightHeadingGroup.setAttribute('opacity', hideIn.toFixed(3));
+          connectHeadingGroup.setAttribute('opacity', '0');
+          exploreHeadingGroup.setAttribute('opacity', '0');
+          growHeadingGroup.setAttribute('opacity', '0');
+          exchangeHeadingGroup.setAttribute('opacity', '0');
+          return;
+        }
+
+        // Progressive rounded-corner / smooth Bezier path sampler
+        function sampleRoundedPath(waypoints, cornerRadius, progress) {
+          if (progress <= 0 || waypoints.length < 2) return '';
+          // Smooth fillets at intermediate bends using quadratic corners
+          const sampled = [waypoints[0]];
+          for (let i = 1; i < waypoints.length - 1; i++) {
+            const p0 = waypoints[i - 1];
+            const p1 = waypoints[i];
+            const p2 = waypoints[i + 1];
+            const d1 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+            const d2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) || 1;
+            const r = Math.min(cornerRadius, d1 * 0.42, d2 * 0.42);
+            const a = [p1[0] - ((p1[0] - p0[0]) / d1) * r, p1[1] - ((p1[1] - p0[1]) / d1) * r];
+            const b = [p1[0] + ((p2[0] - p1[0]) / d2) * r, p1[1] + ((p2[1] - p1[1]) / d2) * r];
+            const steps = 8;
+            for (let s = 0; s <= steps; s++) {
+              const t = s / steps;
+              const inv = 1 - t;
+              sampled.push([
+                inv * inv * a[0] + 2 * inv * t * p1[0] + t * t * b[0],
+                inv * inv * a[1] + 2 * inv * t * p1[1] + t * t * b[1]
+              ]);
+            }
+          }
+          sampled.push(waypoints[waypoints.length - 1]);
+          return buildPartialPolyline(sampled, progress);
+        }
+
+        // Progressive multi-segment polyline builder
+        function buildPartialPolyline(pts, progress) {
+          if (progress <= 0) return '';
+          let totalLen = 0;
+          const segLens = [];
+          for (let j = 0; j < pts.length - 1; j++) {
+            const len = Math.hypot(pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1]) || 1;
+            segLens.push(len);
+            totalLen += len;
+          }
+          let rem = totalLen * Math.min(1, progress);
+          let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+          for (let j = 0; j < segLens.length; j++) {
+            if (rem <= segLens[j]) {
+              const r = rem / segLens[j];
+              const ex = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * r;
+              const ey = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * r;
+              d += ` L${ex.toFixed(1)},${ey.toFixed(1)}`;
+              break;
+            }
+            d += ` L${pts[j + 1][0].toFixed(1)},${pts[j + 1][1].toFixed(1)}`;
+            rem -= segLens[j];
+          }
+          return d;
+        }
+
+        // Crossfade multiplier for CONNECT when transitioning to EXPLORE
+        const connectFade = isExploreRevealed
+          ? Math.max(0, 1 - easeInOutCubic(Math.min(1, Math.max(0, (now - exploreAt) / 360))))
+          : 1;
+
+        // 5. Right-side CONNECT heading fade & subtle rise (Step 3, fades out in Step 5)
+        if (isConnectHeadingRevealed && connectFade > 0.01) {
           const hElapsed = Math.max(0, (now - connectHeadingAt) / 1000);
-          const hP = easeOutCubic(Math.min(1, hElapsed / 0.65));
+          const hP = easeOutCubic(Math.min(1, hElapsed / 0.65)) * connectFade;
           connectHeadingGroup.setAttribute('opacity', hP.toFixed(3));
-          connectHeadingGroup.setAttribute('transform', `translate(0, ${(12 * (1 - hP)).toFixed(1)})`);
+          connectHeadingGroup.setAttribute('transform', `translate(0, ${(12 * (1 - Math.min(1, hElapsed / 0.65))).toFixed(1)})`);
         } else {
           connectHeadingGroup.setAttribute('opacity', '0');
         }
 
-        // 6. Daejeon & Gyeongsan leader lines -> event title cards + 2x 3:4 photos (Step 4)
+        // 6. Daejeon & Gyeongsan leader lines -> unified cards (Step 4, fades out in Step 5)
         const cItemsElapsed = isConnectItemsRevealed ? Math.max(0, (now - connectItemsAt) / 1000) : 0;
         for (let i = 0; i < connectRowObjs.length; i++) {
           const rObj = connectRowObjs[i];
-          const sinceRow = isConnectItemsRevealed ? cItemsElapsed - i * 0.22 : -1;
+          const sinceRow = isConnectItemsRevealed && connectFade > 0.01 ? cItemsElapsed - i * 0.22 : -1;
           if (sinceRow <= 0) {
             rObj.lineGlow.setAttribute('d', '');
             rObj.lineEl.setAttribute('d', '');
@@ -941,29 +1738,207 @@
           const sy = gCy + (pLocal.y - CY) * gScale;
 
           const lineP = easeOutCubic(Math.min(1, sinceRow / 0.50));
-          const len1 = Math.hypot(rObj.elbowX - sx, rObj.rowCy - sy) || 1;
-          const len2 = Math.abs(rObj.portX - rObj.elbowX);
-          const targetDist = (len1 + len2) * lineP;
-
-          let pathD = '';
-          if (targetDist <= len1) {
-            const sr = targetDist / len1;
-            const ex = sx + (rObj.elbowX - sx) * sr;
-            const ey = sy + (rObj.rowCy - sy) * sr;
-            pathD = `M${sx.toFixed(1)},${sy.toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)}`;
-          } else {
-            const sr = len2 > 0 ? Math.min(1, (targetDist - len1) / len2) : 1;
-            const ex = rObj.elbowX + (rObj.portX - rObj.elbowX) * sr;
-            pathD = `M${sx.toFixed(1)},${sy.toFixed(1)} L${rObj.elbowX.toFixed(1)},${rObj.rowCy.toFixed(1)} L${ex.toFixed(1)},${rObj.rowCy.toFixed(1)}`;
-          }
+          const pathD = buildPartialPolyline([[sx, sy], [rObj.elbowX, rObj.rowCy], [rObj.portX, rObj.rowCy]], lineP);
 
           rObj.lineGlow.setAttribute('d', pathD);
+          rObj.lineGlow.setAttribute('opacity', connectFade.toFixed(3));
           rObj.lineEl.setAttribute('d', pathD);
+          rObj.lineEl.setAttribute('opacity', connectFade.toFixed(3));
 
           const rowSince = sinceRow - 0.25;
-          const rowP = rowSince > 0 ? easeOutCubic(Math.min(1, rowSince / 0.45)) : 0;
-          rObj.rowGroup.setAttribute('transform', `translate(${(14 * (1 - rowP)).toFixed(1)}, 0)`);
-          rObj.rowGroup.setAttribute('opacity', rowP.toFixed(3));
+          const rowIn = rowSince > 0 ? easeOutCubic(Math.min(1, rowSince / 0.45)) : 0;
+          rObj.rowGroup.setAttribute('transform', `translate(${(14 * (1 - rowIn)).toFixed(1)}, 0)`);
+          rObj.rowGroup.setAttribute('opacity', (rowIn * connectFade).toFixed(3));
+        }
+
+        // 7. Right-side EXPLORE chapter (Step 5, fades out cleanly when GROW activates in Step 6)
+        const exploreFade = isGrowRevealed
+          ? Math.max(0, 1 - easeInOutCubic(Math.min(1, Math.max(0, (now - growAt) / 360))))
+          : 1;
+
+        if (isExploreRevealed && exploreFade > 0.01) {
+          const eElapsed = Math.max(0, (now - exploreAt) / 1000) - 0.22;
+          if (eElapsed > 0) {
+            const ehIn = easeOutCubic(Math.min(1, eElapsed / 0.55));
+            exploreHeadingGroup.setAttribute('opacity', (ehIn * exploreFade).toFixed(3));
+            exploreHeadingGroup.setAttribute('transform', `translate(0, ${(12 * (1 - ehIn)).toFixed(1)})`);
+          } else {
+            exploreHeadingGroup.setAttribute('opacity', '0');
+          }
+
+          for (let i = 0; i < exploreCardObjs.length; i++) {
+            const eObj = exploreCardObjs[i];
+            const sinceCard = eElapsed - (0.14 + i * 0.13);
+            if (sinceCard <= 0) {
+              eObj.lineGlow.setAttribute('d', '');
+              eObj.lineEl.setAttribute('d', '');
+              eObj.rowGroup.setAttribute('opacity', '0');
+              continue;
+            }
+
+            const pLocal = project(eObj.pt.lon, eObj.pt.lat);
+            const sx = gCx + (pLocal.x - CX) * gScale;
+            const sy = gCy + (pLocal.y - CY) * gScale;
+
+            let pts;
+            if (eObj.route === 'top-left') {
+              pts = [[sx, sy], [748, eObj.portY], [eObj.portX, eObj.portY]];
+            } else if (eObj.route === 'top-right') {
+              pts = [[sx, sy], [760, 578], [eObj.portX, 578], [eObj.portX, eObj.portY]];
+            } else if (eObj.route === 'bot-left') {
+              pts = [[sx, sy], [748, eObj.portY], [eObj.portX, eObj.portY]];
+            } else {
+              pts = [[sx, sy], [520, 920], [740, 1014], [eObj.portX, 1014], [eObj.portX, eObj.portY]];
+            }
+
+            const lineP = easeOutCubic(Math.min(1, sinceCard / 0.54));
+            const pathD = sampleRoundedPath(pts, 34, lineP);
+            eObj.lineGlow.setAttribute('d', pathD);
+            eObj.lineGlow.setAttribute('opacity', exploreFade.toFixed(3));
+            eObj.lineEl.setAttribute('d', pathD);
+            eObj.lineEl.setAttribute('opacity', exploreFade.toFixed(3));
+
+            const cardSince = sinceCard - 0.24;
+            const cardIn = cardSince > 0 ? easeOutCubic(Math.min(1, cardSince / 0.42)) : 0;
+            eObj.rowGroup.setAttribute('transform', `translate(${(12 * (1 - cardIn)).toFixed(1)}, 0)`);
+            eObj.rowGroup.setAttribute('opacity', (cardIn * exploreFade).toFixed(3));
+          }
+        } else {
+          exploreHeadingGroup.setAttribute('opacity', '0');
+          for (let i = 0; i < exploreCardObjs.length; i++) {
+            exploreCardObjs[i].lineGlow.setAttribute('d', '');
+            exploreCardObjs[i].lineEl.setAttribute('d', '');
+            exploreCardObjs[i].rowGroup.setAttribute('opacity', '0');
+          }
+        }
+
+        // 8. Right-side GROW chapter (Step 6, fades out smoothly when EXCHANGE activates in Step 7)
+        const growFade = isExchangeRevealed
+          ? Math.max(0, 1 - easeInOutCubic(Math.min(1, Math.max(0, (now - exchangeAt) / 360))))
+          : 1;
+
+        if (isGrowRevealed && growFade > 0.01) {
+          const gElapsed = Math.max(0, (now - growAt) / 1000) - 0.22;
+          if (gElapsed > 0) {
+            const ghIn = easeOutCubic(Math.min(1, gElapsed / 0.55));
+            growHeadingGroup.setAttribute('opacity', (ghIn * growFade).toFixed(3));
+            growHeadingGroup.setAttribute('transform', `translate(0, ${(12 * (1 - ghIn)).toFixed(1)})`);
+          } else {
+            growHeadingGroup.setAttribute('opacity', '0');
+          }
+
+          for (let i = 0; i < growCardObjs.length; i++) {
+            const gObj = growCardObjs[i];
+            const sinceCard = gElapsed - (0.14 + i * 0.14);
+            if (sinceCard <= 0) {
+              gObj.lineGlow.setAttribute('d', '');
+              gObj.lineEl.setAttribute('d', '');
+              gObj.rowGroup.setAttribute('opacity', '0');
+              continue;
+            }
+
+            const pLocal = project(gObj.pt.lon, gObj.pt.lat);
+            const sx = gCx + (pLocal.x - CX) * gScale;
+            const sy = gCy + (pLocal.y - CY) * gScale;
+
+            let pts;
+            if (gObj.route === 'grow-top') {
+              pts = [[sx, sy], [748, gObj.portY], [gObj.portX, gObj.portY]];
+            } else if (gObj.route === 'grow-bot-left') {
+              pts = [[sx, sy], [348, 675], [520, gObj.portY], [gObj.portX, gObj.portY]];
+            } else {
+              // Single clean line gliding through the open center channel into Bottom-Right top port
+              pts = [[sx, sy], [760, 578], [gObj.portX, 578], [gObj.portX, gObj.portY]];
+            }
+
+            const lineP = easeOutCubic(Math.min(1, sinceCard / 0.54));
+            const pathD = sampleRoundedPath(pts, 34, lineP);
+            gObj.lineGlow.setAttribute('d', pathD);
+            gObj.lineGlow.setAttribute('opacity', growFade.toFixed(3));
+            gObj.lineEl.setAttribute('d', pathD);
+            gObj.lineEl.setAttribute('opacity', growFade.toFixed(3));
+
+            const cardSince = sinceCard - 0.24;
+            const cardIn = cardSince > 0 ? easeOutCubic(Math.min(1, cardSince / 0.42)) : 0;
+            gObj.rowGroup.setAttribute('transform', `translate(${(12 * (1 - cardIn)).toFixed(1)}, 0)`);
+            gObj.rowGroup.setAttribute('opacity', (cardIn * growFade).toFixed(3));
+          }
+        } else {
+          growHeadingGroup.setAttribute('opacity', '0');
+          for (let i = 0; i < growCardObjs.length; i++) {
+            growCardObjs[i].lineGlow.setAttribute('d', '');
+            growCardObjs[i].lineEl.setAttribute('d', '');
+            growCardObjs[i].rowGroup.setAttribute('opacity', '0');
+          }
+        }
+
+        // 9. Right-side EXCHANGE chapter (Step 7, fades out cleanly when INSIGHT clears in Step 8)
+        if (isExchangeRevealed && stageClearFade > 0.01) {
+          const exElapsed = Math.max(0, (now - exchangeAt) / 1000) - 0.22;
+          if (exElapsed > 0) {
+            const exhP = easeOutCubic(Math.min(1, exElapsed / 0.55));
+            exchangeHeadingGroup.setAttribute('opacity', (exhP * stageClearFade).toFixed(3));
+            exchangeHeadingGroup.setAttribute('transform', `translate(0, ${(12 * (1 - exhP)).toFixed(1)})`);
+          } else {
+            exchangeHeadingGroup.setAttribute('opacity', '0');
+          }
+
+          for (let i = 0; i < exchangeCardObjs.length; i++) {
+            const exObj = exchangeCardObjs[i];
+            const sinceCard = exElapsed - (0.14 + i * 0.14);
+            if (sinceCard <= 0) {
+              exObj.lineGlow.setAttribute('d', '');
+              exObj.lineEl.setAttribute('d', '');
+              exObj.rowGroup.setAttribute('opacity', '0');
+              continue;
+            }
+
+            const pLocal = project(exObj.pt.lon, exObj.pt.lat);
+            const sx = gCx + (pLocal.x - CX) * gScale;
+            const sy = gCy + (pLocal.y - CY) * gScale;
+
+            let pts;
+            if (exObj.route === 'ex-top-left') {
+              pts = [[sx, sy], [748, exObj.portY], [exObj.portX, exObj.portY]];
+            } else if (exObj.route === 'ex-top-right') {
+              pts = [[sx, sy], [760, 578], [exObj.portX, 578], [exObj.portX, exObj.portY]];
+            } else {
+              pts = [[sx, sy], [748, exObj.portY], [exObj.portX, exObj.portY]];
+            }
+
+            const lineP = easeOutCubic(Math.min(1, sinceCard / 0.54));
+            const pathD = sampleRoundedPath(pts, 34, lineP);
+            exObj.lineGlow.setAttribute('d', pathD);
+            exObj.lineGlow.setAttribute('opacity', stageClearFade.toFixed(3));
+            exObj.lineEl.setAttribute('d', pathD);
+            exObj.lineEl.setAttribute('opacity', stageClearFade.toFixed(3));
+
+            const cardSince = sinceCard - 0.24;
+            const cardIn = cardSince > 0 ? easeOutCubic(Math.min(1, cardSince / 0.42)) : 0;
+            exObj.rowGroup.setAttribute('transform', `translate(${(12 * (1 - cardIn)).toFixed(1)}, 0)`);
+            exObj.rowGroup.setAttribute('opacity', (cardIn * stageClearFade).toFixed(3));
+          }
+        } else {
+          exchangeHeadingGroup.setAttribute('opacity', '0');
+          for (let i = 0; i < exchangeCardObjs.length; i++) {
+            exchangeCardObjs[i].lineGlow.setAttribute('d', '');
+            exchangeCardObjs[i].lineEl.setAttribute('d', '');
+            exchangeCardObjs[i].rowGroup.setAttribute('opacity', '0');
+          }
+        }
+
+        // 10. Right-side INSIGHT chapter (Step 8: clears globe & cards, shows clean INSIGHT heading)
+        if (isInsightRevealed) {
+          const inElapsed = Math.max(0, (now - insightAt) / 1000) - 0.28;
+          if (inElapsed > 0) {
+            const inhP = easeOutCubic(Math.min(1, inElapsed / 0.55));
+            insightHeadingGroup.setAttribute('opacity', inhP.toFixed(3));
+            insightHeadingGroup.setAttribute('transform', `translate(0, ${(12 * (1 - inhP)).toFixed(1)})`);
+          } else {
+            insightHeadingGroup.setAttribute('opacity', '0');
+          }
+        } else {
+          insightHeadingGroup.setAttribute('opacity', '0');
         }
       }
 
@@ -1017,6 +1992,31 @@
         connectItemsAt = performance.now();
       }
 
+      function revealExplore() {
+        if (isExploreRevealed) return;
+        isExploreRevealed = true;
+        exploreAt = performance.now();
+      }
+
+      function revealGrow() {
+        if (isGrowRevealed) return;
+        isGrowRevealed = true;
+        growAt = performance.now();
+      }
+
+      function revealExchange() {
+        if (isExchangeRevealed) return;
+        isExchangeRevealed = true;
+        exchangeAt = performance.now();
+      }
+
+      function revealInsight() {
+        if (isInsightRevealed) return;
+        isInsightRevealed = true;
+        insightAt = performance.now();
+        document.body.classList.add('show-insight');
+      }
+
       function revealJapan() {
         if (isJapanRevealed) return;
         isJapanRevealed = true;
@@ -1026,6 +2026,23 @@
       function hideStep() {
         if (isJapanRevealed) {
           isJapanRevealed = false;
+          return true;
+        }
+        if (isInsightRevealed) {
+          isInsightRevealed = false;
+          document.body.classList.remove('show-insight');
+          return true;
+        }
+        if (isExchangeRevealed) {
+          isExchangeRevealed = false;
+          return true;
+        }
+        if (isGrowRevealed) {
+          isGrowRevealed = false;
+          return true;
+        }
+        if (isExploreRevealed) {
+          isExploreRevealed = false;
           return true;
         }
         if (isConnectItemsRevealed) {
@@ -1048,26 +2065,276 @@
         return false;
       }
 
-      async function goToNextSlide() {
-        if (isTransitioning) return;
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: 'slide-next', from: 3 }, '*');
-          return;
+      const transitionCanvas = document.getElementById('transitionCanvas');
+      const transitionCtx = transitionCanvas ? transitionCanvas.getContext('2d') : null;
+      let transitionRaf = null;
+
+      function clamp01(v) {
+        return Math.max(0, Math.min(1, v));
+      }
+
+      function easeOutExpo(t) {
+        return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      }
+
+      function getOverseasPose(p) {
+        const enterA = easeOutCubic(clamp01(p / 0.16));
+        const exitA = easeInOutCubic(clamp01((p - 0.78) / 0.20));
+        const globeAlpha = enterA * (1 - exitA);
+
+        // Camera pulls out from Korea (zoom 5.8) -> wide East Asia globe showing Korea + full Japan (zoom 2.85) -> glides into Japan (zoom 4.35)
+        let zoomScale;
+        if (p < 0.50) {
+          const tOut = easeInOutCubic(clamp01((p - 0.04) / 0.46));
+          zoomScale = 5.8 + (2.85 - 5.8) * tOut;
+        } else {
+          const tIn = easeInOutCubic(clamp01((p - 0.50) / 0.46));
+          zoomScale = 2.85 + (4.35 - 2.85) * tIn;
         }
-        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-          try {
-            const res = await fetch(NEXT_SLIDE_URL, { method: 'HEAD' });
-            if (res.ok) {
-              isTransitioning = true;
-              document.body.classList.add('is-exiting');
-              setTimeout(() => {
-                window.location.href = NEXT_SLIDE_URL;
-              }, 500);
+
+        // Smooth eastward rotation across East Sea from South Korea -> Sapporo, Japan
+        const rotT = easeInOutCubic(clamp01((p - 0.10) / 0.62));
+        const centerLon = 127.6 + (141.35 - 127.6) * rotT;
+        const centerLat = 36.2 + (43.06 - 36.2) * rotT;
+        const japanBlend = easeInOutCubic(clamp01((p - 0.26) / 0.36));
+
+        return { globeAlpha, zoomScale, centerLon, centerLat, japanBlend };
+      }
+
+      // Spherical linear interpolation on the globe for lifted 3D Korea -> Japan arc
+      function greatCircleLonLat(lon1Deg, lat1Deg, lon2Deg, lat2Deg, u) {
+        const toRad = Math.PI / 180;
+        const p1 = lat1Deg * toRad, l1 = lon1Deg * toRad;
+        const p2 = lat2Deg * toRad, l2 = lon2Deg * toRad;
+        const v1 = [Math.cos(p1) * Math.cos(l1), Math.cos(p1) * Math.sin(l1), Math.sin(p1)];
+        const v2 = [Math.cos(p2) * Math.cos(l2), Math.cos(p2) * Math.sin(l2), Math.sin(p2)];
+        const dot = Math.max(-1, Math.min(1, v1[0] * v2[0] + v1[1] * v2[1] + v1[2] * v2[2]));
+        const omega = Math.acos(dot);
+        if (omega < 1e-5) return [lon1Deg, lat1Deg];
+        const sinO = Math.sin(omega);
+        const a = Math.sin((1 - u) * omega) / sinO;
+        const b = Math.sin(u * omega) / sinO;
+        const vx = a * v1[0] + b * v2[0];
+        const vy = a * v1[1] + b * v2[1];
+        const vz = a * v1[2] + b * v2[2];
+        const lat = Math.atan2(vz, Math.hypot(vx, vy)) / toRad;
+        const lon = Math.atan2(vy, vx) / toRad;
+        return [lon, lat];
+      }
+
+      function svgToScreen(svgX, svgY, w, h) {
+        const s = Math.min(w / 1920, h / 1080);
+        const ox = (w - 1920 * s) * 0.5;
+        const oy = (h - 1080 * s) * 0.5;
+        return [ox + svgX * s, oy + svgY * s, s];
+      }
+
+      function drawStarSpark(ctx, x, y, r, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r * 4.5);
+        g.addColorStop(0, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+        g.addColorStop(0.32, `rgba(255, 255, 255, ${(alpha * 0.35).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r * 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, alpha * 1.1).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawOrbitalRing(ctx, cx, cy, radius, rotation, segments, lineWidth, alpha) {
+        if (radius <= 2 || alpha <= 0.01) return;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rotation);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        for (const [startA, endA] of segments) {
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, startA, endA);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function renderOverseasTransitionFrame(progress) {
+        if (!transitionCtx || !transitionCanvas) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (transitionCanvas.width !== Math.floor(w * dpr) || transitionCanvas.height !== Math.floor(h * dpr)) {
+          transitionCanvas.width = Math.floor(w * dpr);
+          transitionCanvas.height = Math.floor(h * dpr);
+        }
+        transitionCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        transitionCtx.clearRect(0, 0, w, h);
+
+        const pose = getOverseasPose(progress);
+        const [scx, scy, scale] = svgToScreen(CX, CY, w, h);
+        const globeScreenR = GLOBE_R * scale;
+
+        // 1. Subtle counter-rotating orbital horizon rings outside globe rim (matching Slide 1 & Slide 3)
+        if (pose.globeAlpha > 0.01) {
+          drawOrbitalRing(
+            transitionCtx, scx, scy, globeScreenR * 1.07,
+            progress * 0.85,
+            [[0.15, 1.45], [2.10, 3.05], [3.65, 5.10]],
+            1.1 * scale,
+            0.26 * pose.globeAlpha
+          );
+          drawOrbitalRing(
+            transitionCtx, scx, scy, globeScreenR * 1.13,
+            -progress * 0.65 + 0.4,
+            [[0.40, 2.30], [3.30, 5.40]],
+            0.85 * scale,
+            0.16 * pose.globeAlpha
+          );
+        }
+
+        // 2. Lifted 3D spherical great-circle flight arc: Korea (127.0E, 37.55N) -> Japan Sapporo (141.35E, 43.06N)
+        const project = makeOrthoProjector(pose.centerLon, pose.centerLat, pose.zoomScale);
+        const arcDraw = easeInOutCubic(clamp01((progress - 0.18) / 0.40));
+        const arcFade = pose.globeAlpha * (1 - clamp01((progress - 0.68) / 0.22));
+        const originLon = 127.0, originLat = 37.55;
+        const destLon = 141.35, destLat = 43.06;
+
+        if (arcFade > 0.01 && arcDraw > 0.005) {
+          const originP = project(originLon, originLat, 0);
+          const [ox, oy] = svgToScreen(originP.x, originP.y, w, h);
+          if (Math.hypot(ox - scx, oy - scy) <= globeScreenR * 1.02) {
+            drawStarSpark(transitionCtx, ox, oy, 2.6 * scale, 0.85 * arcFade);
+          }
+
+          const segs = 44;
+          const pts = [];
+          for (let i = 0; i <= segs; i++) {
+            const u = (i / segs) * arcDraw;
+            const [lon, latBase] = greatCircleLonLat(originLon, originLat, destLon, destLat, u);
+            const arcCurve = Math.sin(u * Math.PI);
+            const lift = arcCurve * 0.055;
+            const p3 = project(lon, latBase + arcCurve * 3.4, lift);
+            const [sx, sy] = svgToScreen(p3.x, p3.y, w, h);
+            pts.push([sx, sy, p3.z]);
+          }
+
+          if (pts.length >= 2) {
+            transitionCtx.save();
+            transitionCtx.beginPath();
+            transitionCtx.arc(scx, scy, globeScreenR * 1.06, 0, Math.PI * 2);
+            transitionCtx.clip();
+
+            transitionCtx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+            transitionCtx.shadowBlur = 10 * scale;
+            const headPt = pts[pts.length - 1];
+            const tailPt = pts[0];
+            const grad = transitionCtx.createLinearGradient(tailPt[0], tailPt[1], headPt[0], headPt[1]);
+            grad.addColorStop(0, `rgba(255, 255, 255, ${(0.22 * arcFade).toFixed(3)})`);
+            grad.addColorStop(0.65, `rgba(255, 255, 255, ${(0.78 * arcFade).toFixed(3)})`);
+            grad.addColorStop(1, `rgba(255, 255, 255, ${(0.98 * arcFade).toFixed(3)})`);
+
+            transitionCtx.strokeStyle = grad;
+            transitionCtx.lineWidth = 2.4 * scale;
+            transitionCtx.lineCap = 'round';
+            transitionCtx.beginPath();
+            transitionCtx.moveTo(pts[0][0], pts[0][1]);
+            for (let i = 1; i < pts.length; i++) {
+              transitionCtx.lineTo(pts[i][0], pts[i][1]);
             }
-          } catch (_) {
-            // Next slide not created yet
+            transitionCtx.stroke();
+            transitionCtx.restore();
+
+            if (Math.hypot(headPt[0] - scx, headPt[1] - scy) <= globeScreenR * 1.06) {
+              drawStarSpark(transitionCtx, headPt[0], headPt[1], 3.4 * scale, arcFade);
+            }
           }
         }
+
+        // 3. Double concentric arrival ripples across Japan upon touchdown
+        const destP = project(destLon, destLat, 0);
+        const [dx, dy] = svgToScreen(destP.x, destP.y, w, h);
+        const destVisible = destP.z > 0.04 && Math.hypot(dx - scx, dy - scy) <= globeScreenR * 1.02;
+        if (destVisible && progress >= 0.56) {
+          const r1T = clamp01((progress - 0.56) / 0.28);
+          const r2T = clamp01((progress - 0.62) / 0.28);
+          const rippleFade = 1 - clamp01((progress - 0.80) / 0.14);
+
+          if (r1T > 0 && r1T < 1) {
+            transitionCtx.strokeStyle = `rgba(255, 255, 255, ${((1 - r1T) * 0.78 * rippleFade).toFixed(3)})`;
+            transitionCtx.lineWidth = 1.6 * scale;
+            transitionCtx.beginPath();
+            transitionCtx.arc(dx, dy, (4 + easeOutExpo(r1T) * 58) * scale, 0, Math.PI * 2);
+            transitionCtx.stroke();
+          }
+          if (r2T > 0 && r2T < 1) {
+            transitionCtx.strokeStyle = `rgba(255, 255, 255, ${((1 - r2T) * 0.52 * rippleFade).toFixed(3)})`;
+            transitionCtx.lineWidth = 1.1 * scale;
+            transitionCtx.beginPath();
+            transitionCtx.arc(dx, dy, (4 + easeOutExpo(r2T) * 86) * scale, 0, Math.PI * 2);
+            transitionCtx.stroke();
+          }
+
+          // Japan highlight star lingers a brief moment before dissolving into pure #000000 black
+          const starTail = 1 - easeInOutCubic(clamp01((progress - 0.84) / 0.16));
+          drawStarSpark(transitionCtx, dx, dy, (3.6 - 1.2 * clamp01((progress - 0.84) / 0.16)) * scale, starTail);
+        }
+
+        // 4. Final pure #000000 black settle so Slide 4 starts cleanly on pure black
+        if (progress > 0.90) {
+          const blackCurtain = easeInOutCubic(clamp01((progress - 0.90) / 0.10));
+          transitionCtx.fillStyle = `rgba(0, 0, 0, ${blackCurtain.toFixed(3)})`;
+          transitionCtx.fillRect(0, 0, w, h);
+        }
+      }
+
+      async function goToNextSlide() {
+        if (isTransitioning) return;
+        isTransitioning = true;
+
+        if (!transitionCanvas || !transitionCtx) {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'slide-next', from: 3 }, '*');
+            return;
+          }
+          window.location.href = NEXT_SLIDE_URL;
+          return;
+        }
+
+        if (!isGlobeRevealed) {
+          revealGlobe();
+        }
+        isOverseasTransition = true;
+        overseasAt = performance.now();
+        document.body.classList.add('is-overseas-exiting');
+        transitionCanvas.style.display = 'block';
+
+        const stepTransition = (now) => {
+          const progress = clamp01((now - overseasAt) / OVERSEAS_DURATION_MS);
+          renderOverseasTransitionFrame(progress);
+          if (progress < 1) {
+            transitionRaf = requestAnimationFrame(stepTransition);
+            return;
+          }
+
+          transitionCtx.fillStyle = '#000000';
+          transitionCtx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
+          setTimeout(() => {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: 'slide-next', from: 3 }, '*');
+              return;
+            }
+            window.location.href = NEXT_SLIDE_URL;
+          }, 140);
+        };
+
+        transitionRaf = requestAnimationFrame(stepTransition);
       }
 
       function goToPrevSlide() {
@@ -1107,7 +2374,31 @@
           }
           return;
         }
-        if (performance.now() - connectItemsAt > 900) {
+        if (!isExploreRevealed) {
+          if (performance.now() - connectItemsAt > 750) {
+            revealExplore();
+          }
+          return;
+        }
+        if (!isGrowRevealed) {
+          if (performance.now() - exploreAt > 900) {
+            revealGrow();
+          }
+          return;
+        }
+        if (!isExchangeRevealed) {
+          if (performance.now() - growAt > 900) {
+            revealExchange();
+          }
+          return;
+        }
+        if (!isInsightRevealed) {
+          if (performance.now() - exchangeAt > 900) {
+            revealInsight();
+          }
+          return;
+        }
+        if (performance.now() - insightAt > 900) {
           goToNextSlide();
         }
       }
@@ -1136,6 +2427,30 @@
         document.body.classList.add('is-ready');
       });
       rafId = requestAnimationFrame(drawFrame);
+
+      if (new URLSearchParams(window.location.search).get('step') === 'insight') {
+        const restorePoll = setInterval(() => {
+          if (dotsReady) {
+            clearInterval(restorePoll);
+            revealGlobe();
+            const tNow = performance.now();
+            globeRevealedAt = tNow - 16000;
+            setLeftShift(true, tNow - 12000);
+            revealConnectHeading();
+            connectHeadingAt = tNow - 11000;
+            revealConnectItems();
+            connectItemsAt = tNow - 10000;
+            revealExplore();
+            exploreAt = tNow - 8000;
+            revealGrow();
+            growAt = tNow - 6000;
+            revealExchange();
+            exchangeAt = tNow - 4000;
+            revealInsight();
+            insightAt = tNow - 1800;
+          }
+        }, 40);
+      }
     })();
   </script>
 </body>
