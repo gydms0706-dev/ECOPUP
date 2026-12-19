@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>2026 ECO-UP 성과공유회 | Our Activities - GLOBAL</title>
   <link
     rel="stylesheet"
@@ -327,17 +328,75 @@
       display: block;
     }
 
-    .video-file-note {
+    .video-local-fallback {
+      position: absolute;
+      inset: 0;
       display: none;
-      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
-      font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.52);
-      text-align: right;
-      padding: 2px 4px 0;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #ffffff;
+      overflow: hidden;
+      cursor: pointer;
     }
 
-    .video-file-note.is-visible {
-      display: block;
+    .video-local-fallback.is-active {
+      display: flex;
+    }
+
+    .video-local-fallback img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.68) contrast(1.04);
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+    }
+
+    .video-local-fallback:hover img {
+      transform: scale(1.025);
+      filter: brightness(0.82) contrast(1.05);
+    }
+
+    .video-play-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .video-play-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 1.4px solid rgba(255, 255, 255, 0.72);
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 32px rgba(255, 255, 255, 0.16);
+      transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .video-local-fallback:hover .video-play-circle {
+      transform: scale(1.08);
+      background: rgba(255, 255, 255, 0.16);
+      border-color: #ffffff;
+    }
+
+    .video-play-caption {
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: 0.86rem;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.84);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.20);
     }
   </style>
 </head>
@@ -371,7 +430,7 @@
           </div>
           <a
             class="video-external-link"
-            href="https://www.youtube.com/watch?v=3xSA1FVZFQw"
+            href="https://youtu.be/3xSA1FVZFQw?si=vjVDmnSD8mP0s6jY"
             target="_blank"
             rel="noopener noreferrer"
           >YouTube ↗</a>
@@ -379,15 +438,33 @@
         <div class="video-frame-box">
           <iframe
             id="ytPlayer"
-            src="https://www.youtube.com/embed/3xSA1FVZFQw?rel=0&modestbranding=1&playsinline=1&enablejsapi=1"
             title="[에코업] 2026 ECO BRIDGE IN JAPAN"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerpolicy="strict-origin-when-cross-origin"
             allowfullscreen
           ></iframe>
-        </div>
-        <div id="videoFileNote" class="video-file-note">
-          ※ 로컬 파일(file://)로 직접 열었을 때 유튜브 보안 정책으로 재생이 제한되면 웹 주소(GitHub Pages) 또는 우측 상단 YouTube 버튼으로 열어주세요.
+          <a
+            id="videoLocalFallback"
+            class="video-local-fallback"
+            href="https://youtu.be/3xSA1FVZFQw?si=vjVDmnSD8mP0s6jY"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="YouTube에서 [에코업] 2026 ECO BRIDGE IN JAPAN 영상 열기"
+          >
+            <img
+              src="https://i.ytimg.com/vi/3xSA1FVZFQw/maxresdefault.jpg"
+              onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/3xSA1FVZFQw/hqdefault.jpg';"
+              alt="[에코업] 2026 ECO BRIDGE IN JAPAN 썸네일"
+            />
+            <span class="video-play-center">
+              <span class="video-play-circle" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="#ffffff" style="margin-left:3px;">
+                  <polygon points="6,4 20,12 6,20"></polygon>
+                </svg>
+              </span>
+              <span class="video-play-caption">웹 서버(http/https)에서 페이지 내 재생 · 로컬에서는 YouTube로 열기</span>
+            </span>
+          </a>
         </div>
       </div>
     </main>
@@ -474,9 +551,15 @@
 
       window.addEventListener('resize', resizeSky);
 
-      if (window.location.protocol === 'file:') {
-        const noteEl = document.getElementById('videoFileNote');
-        if (noteEl) noteEl.classList.add('is-visible');
+      const ytPlayer = document.getElementById('ytPlayer');
+      const localFallback = document.getElementById('videoLocalFallback');
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        if (ytPlayer) {
+          ytPlayer.src = 'https://www.youtube.com/embed/3xSA1FVZFQw?si=vjVDmnSD8mP0s6jY&rel=0&modestbranding=1&playsinline=1&enablejsapi=1';
+        }
+      } else {
+        if (ytPlayer) ytPlayer.style.display = 'none';
+        if (localFallback) localFallback.classList.add('is-active');
       }
 
       resizeSky();
