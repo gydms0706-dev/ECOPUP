@@ -310,12 +310,15 @@
     }
 
     @keyframes topCardGlow {
-      0%, 100% {
+
+      0%,
+      100% {
         box-shadow:
           0 20px 48px rgba(0, 0, 0, 0.90),
           0 0 32px rgba(255, 255, 255, 0.42),
           0 0 14px rgba(255, 255, 255, 0.28);
       }
+
       50% {
         box-shadow:
           0 20px 48px rgba(0, 0, 0, 0.90),
@@ -766,6 +769,7 @@
       'use strict';
 
       const PREV_SLIDE_URL = 'slide4.html';
+      const NEXT_SLIDE_URL = 'slide6.html';
       const skyCanvas = document.getElementById('skyCanvas');
       const skyCtx = skyCanvas.getContext('2d');
 
@@ -775,6 +779,7 @@
       let startAt = performance.now();
       let bgStars = [];
       let isContentRevealed = false;
+      let revealedAt = 0;
       let isTransitioning = false;
 
       // 9 YouTube media wall slots (3x3 tilted 3D grid: 1위 5번, 2위 1번, 3위 8번)
@@ -838,6 +843,7 @@
       function revealContent() {
         if (isContentRevealed) return;
         isContentRevealed = true;
+        revealedAt = performance.now();
         document.body.classList.add('show-content');
         animateViewsCount(1275, 1150);
         if (top3Timer) clearTimeout(top3Timer);
@@ -917,10 +923,32 @@
         }, 420);
       }
 
+      function goToNextSlide() {
+        if (isTransitioning) return;
+        isTransitioning = true;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'slide-next', from: 5 }, '*');
+          return;
+        }
+        document.body.classList.add('is-exiting');
+        setTimeout(() => {
+          window.location.href = NEXT_SLIDE_URL;
+        }, 420);
+      }
+
+      function handleAdvance() {
+        if (!isContentRevealed) {
+          revealContent();
+          return;
+        }
+        if (performance.now() - revealedAt < 450) return;
+        goToNextSlide();
+      }
+
       window.addEventListener('keydown', (e) => {
         if (e.code === 'Space' || e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === 'Enter') {
           e.preventDefault();
-          revealContent();
+          handleAdvance();
         } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
           e.preventDefault();
           if (!hideContent()) {
@@ -930,7 +958,7 @@
       });
 
       window.addEventListener('click', () => {
-        revealContent();
+        handleAdvance();
       });
 
       window.addEventListener('resize', resizeSky);
