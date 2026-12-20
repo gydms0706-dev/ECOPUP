@@ -1202,6 +1202,7 @@
       'use strict';
 
       const PREV_SLIDE_URL = 'slide5.html';
+      const NEXT_SLIDE_URL = 'slide7.html';
       const skyCanvas = document.getElementById('skyCanvas');
       const skyCtx = skyCanvas.getContext('2d');
       const nodeflowPanel = document.getElementById('nodeflowPanel');
@@ -1219,6 +1220,7 @@
       let startAt = performance.now();
       let bgStars = [];
       let isContentRevealed = false;
+      let revealedAt = 0;
       let isTransitioning = false;
 
       function getLayoutRect(el) {
@@ -1326,6 +1328,7 @@
       function revealContent() {
         if (isContentRevealed) return;
         isContentRevealed = true;
+        revealedAt = performance.now();
         document.body.classList.add('show-content');
         animateCounters(1100);
         requestAnimationFrame(() => {
@@ -1401,10 +1404,32 @@
         }, 420);
       }
 
+      function goToNextSlide() {
+        if (isTransitioning) return;
+        isTransitioning = true;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'slide-next', from: 6 }, '*');
+          return;
+        }
+        document.body.classList.add('is-exiting');
+        setTimeout(() => {
+          window.location.href = NEXT_SLIDE_URL;
+        }, 420);
+      }
+
+      function handleAdvance() {
+        if (!isContentRevealed) {
+          revealContent();
+          return;
+        }
+        if (performance.now() - revealedAt < 450) return;
+        goToNextSlide();
+      }
+
       window.addEventListener('keydown', (e) => {
         if (e.code === 'Space' || e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === 'Enter') {
           e.preventDefault();
-          revealContent();
+          handleAdvance();
         } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
           e.preventDefault();
           if (!hideContent()) {
@@ -1414,7 +1439,7 @@
       });
 
       window.addEventListener('click', () => {
-        revealContent();
+        handleAdvance();
       });
 
       window.addEventListener('resize', resizeSky);

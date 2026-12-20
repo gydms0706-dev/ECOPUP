@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 ECO-UP 성과공유회 | Our RECORD - NAVER BLOG</title>
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle monochrome architectural grid */
+    .wall-grid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 64px 64px;
+      -webkit-mask-image: radial-gradient(ellipse 78% 72% at 52% 54%, #000 0%, rgba(0, 0, 0, 0.45) 58%, transparent 100%);
+      mask-image: radial-gradient(ellipse 78% 72% at 52% 54%, #000 0%, rgba(0, 0, 0, 0.45) 58%, transparent 100%);
+      transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.show-content .wall-grid-bg {
+      opacity: 1;
+    }
+
+    /* Soft ambient monochrome stage glow */
+    .stage-ambient-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        radial-gradient(ellipse 34% 46% at 28% 54%, rgba(255, 255, 255, 0.04) 0%, transparent 72%),
+        radial-gradient(ellipse 38% 52% at 72% 54%, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.018) 45%, transparent 74%);
+      transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s;
+    }
+
+    body.show-content .stage-ambient-glow {
+      opacity: 1;
+    }
+
+    .slide-shell {
+      position: relative;
+      z-index: 2;
+      width: 100vw;
+      height: 100vh;
+      padding: clamp(32px, 5.2vh, 62px) clamp(40px, 5.2vw, 84px) clamp(38px, 5.4vh, 64px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .header-row {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 32px;
+      flex-shrink: 0;
+    }
+
+    .slide-header {
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: clamp(1.8rem, 3.1vw, 3.25rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      background: linear-gradient(180deg, #ffffff 18%, #f5f5f7 58%, #a1a1a6 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(10px);
+      transition:
+        opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s,
+        transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s,
+        filter 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s;
+    }
+
+    body.is-ready .header-title {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+
+    .header-rule {
+      margin-top: clamp(12px, 1.8vh, 20px);
+      width: min(340px, 32vw);
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.1) 55%, rgba(255, 255, 255, 0) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+      opacity: 0;
+      transition:
+        transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.32s,
+        opacity 0.9s ease 0.32s;
+    }
+
+    body.is-ready .header-rule {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    .chapter-heading {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding-top: clamp(6px, 1.1vh, 14px);
+      flex-shrink: 0;
+    }
+
+    .chapter-line {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      opacity: 0;
+      transform: translateY(10px);
+      transition:
+        opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.35s,
+        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.35s;
+    }
+
+    body.is-ready .chapter-line {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .chapter-index {
+      font-size: clamp(1.2rem, 1.55vw, 1.88rem);
+      font-weight: 500;
+      letter-spacing: 0.10em;
+      color: rgba(255, 255, 255, 0.56);
+      margin-right: 0.42em;
+    }
+
+    .chapter-kicker {
+      font-size: clamp(1.35rem, 1.77vw, 2.125rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      background: linear-gradient(180deg, #ffffff 18%, #f5f5f7 60%, #a1a1a6 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .chapter-rule {
+      margin-top: clamp(14px, 2.0vh, 22px);
+      width: min(460px, 34vw);
+      height: 1.2px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0.42) 100%);
+      transform-origin: right center;
+      transform: scaleX(0);
+      opacity: 0;
+      transition:
+        transform 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.48s,
+        opacity 0.85s ease 0.48s;
+    }
+
+    body.is-ready .chapter-rule {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    /* Main Split Stage: Left Open Archive Manifesto + Right Layered Browser Archive Stack */
+    .record-stage {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(48px, 5.4vw, 96px);
+      padding-top: clamp(12px, 2.2vh, 28px);
+      padding-bottom: clamp(8px, 1.5vh, 20px);
+      pointer-events: none;
+    }
+
+    /* Left Open Editorial Archive Column (No Outer Box) */
+    .archive-editorial {
+      flex: 0 1 43%;
+      max-width: 680px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      pointer-events: auto;
+      opacity: 0;
+      transform: translateY(20px);
+      filter: blur(6px);
+      transition:
+        opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.08s,
+        transform 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.08s,
+        filter 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.08s;
+    }
+
+    body.show-content .archive-editorial {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .arch-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+    }
+
+    .arch-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .arch-eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.72);
+    }
+
+    .arch-meta-tag {
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.42);
+    }
+
+    .arch-double-rule {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .arch-double-rule span {
+      display: block;
+      height: 1px;
+      width: 100%;
+    }
+
+    .arch-double-rule span:first-child {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.22) 70%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .arch-double-rule span:last-child {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.07) 65%, transparent 100%);
+    }
+
+    /* Hero Editorial Statement */
+    .arch-lead {
+      margin: clamp(20px, 2.8vh, 30px) 0 clamp(22px, 3vh, 32px);
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: clamp(1.9rem, 2.85vw, 2.85rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.24;
+      word-break: keep-all;
+      background: linear-gradient(180deg, #ffffff 20%, #d8dadf 70%, #9ea2ab 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* 3 Curated Archive Index Entries */
+    .arch-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .arch-item {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      padding: clamp(16px, 2.15vh, 22px) 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      opacity: 0;
+      transform: translateX(-14px);
+      transition:
+        opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      transition-delay: var(--item-delay, 0.18s);
+    }
+
+    .arch-item:last-child {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    body.show-content .arch-item {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .arch-item-index-col {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .arch-num {
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.44);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .arch-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .arch-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .arch-title {
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: clamp(1.12rem, 1.38vw, 1.38rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+
+    .arch-desc {
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: clamp(0.88rem, 1.02vw, 1rem);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      line-height: 1.48;
+      color: rgba(255, 255, 255, 0.56);
+      word-break: keep-all;
+    }
+
+    /* Right Side: Layered Desktop Archive Stack (Blog Photo Stage) */
+    .archive-visual-stage {
+      flex: 1 1 54%;
+      max-width: 860px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      opacity: 0;
+      transform: translateY(24px) scale(0.975);
+      filter: blur(6px);
+      transition:
+        opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.24s,
+        transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.24s,
+        filter 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.24s;
+    }
+
+    body.show-content .archive-visual-stage {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    .archive-stack {
+      position: relative;
+      width: 100%;
+      padding-top: 56px;
+      padding-right: 32px;
+    }
+
+    /* Background Depth Sheets (gives tactile binder / archive stack feel) */
+    .archive-sheet {
+      position: absolute;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(155deg, rgba(28, 30, 34, 0.72) 0%, rgba(10, 11, 14, 0.85) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      pointer-events: none;
+      transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.38s;
+    }
+
+    .archive-sheet.is-back {
+      top: 0;
+      left: 40px;
+      right: 0;
+      bottom: 56px;
+      opacity: 0.48;
+      transform: translate(12px, 12px);
+    }
+
+    .archive-sheet.is-mid {
+      top: 28px;
+      left: 20px;
+      right: 16px;
+      bottom: 28px;
+      opacity: 0.75;
+      border-color: rgba(255, 255, 255, 0.13);
+      transform: translate(6px, 6px);
+    }
+
+    body.show-content .archive-sheet.is-back,
+    body.show-content .archive-sheet.is-mid {
+      transform: translate(0, 0);
+    }
+
+    .sheet-tab-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 18px;
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.38);
+    }
+
+    /* Foreground Desktop Browser Window for Naver Blog Archive */
+    .archive-window {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(160deg, rgba(22, 24, 28, 0.96) 0%, rgba(10, 11, 14, 0.98) 100%);
+      box-shadow:
+        0 42px 96px rgba(0, 0, 0, 0.85),
+        0 1px 0 rgba(255, 255, 255, 0.14) inset;
+      overflow: hidden;
+    }
+
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .window-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .window-address {
+      flex: 1;
+      max-width: 340px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.36);
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.56);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .window-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: rgba(255, 255, 255, 0.62);
+      flex-shrink: 0;
+    }
+
+    /* Main Blog Photo Viewport Slot */
+    .archive-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 12;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 8px 16px 6px;
+    }
+
+    .archive-viewport img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: top center;
+      transition: opacity 0.28s ease;
+    }
+
+    .archive-viewport img.is-switching {
+      opacity: 0;
+    }
+
+    /* Bottom Catalog Tabs inside Archive Window */
+    .archive-index-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+      padding: 12px 16px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(12, 13, 16, 0.96);
+    }
+
+    .archive-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.03);
+      min-width: 0;
+      cursor: pointer;
+      text-align: left;
+      transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    .archive-chip:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .archive-chip.is-active {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    .archive-chip-tag {
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.44);
+      flex-shrink: 0;
+    }
+
+    .archive-chip.is-active .archive-chip-tag {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .archive-chip-name {
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.74);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .archive-chip.is-active .archive-chip-name {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .page-number {
+      position: fixed;
+      right: clamp(24px, 3.2vw, 52px);
+      bottom: clamp(26px, 4.2vh, 48px);
+      z-index: 3;
+      font-size: clamp(0.78rem, 0.9vw, 0.92rem);
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.34);
+      opacity: 0;
+      transition: opacity 1s ease 0.45s;
+      pointer-events: none;
+    }
+
+    body.is-ready .page-number {
+      opacity: 1;
+    }
+
+    body.is-exiting {
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="skyCanvas" aria-hidden="true"></canvas>
+  <div class="wall-grid-bg" aria-hidden="true"></div>
+  <div class="stage-ambient-glow" aria-hidden="true"></div>
+
+  <div class="slide-shell">
+    <div class="header-row">
+      <header class="slide-header">
+        <h1 class="header-title">Our RECORD</h1>
+        <div class="header-rule" aria-hidden="true"></div>
+      </header>
+
+      <div class="chapter-heading">
+        <div class="chapter-line">
+          <span class="chapter-index">03.</span>
+          <span class="chapter-kicker">NAVER BLOG</span>
+        </div>
+        <div class="chapter-rule" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <main class="record-stage" aria-label="네이버 블로그 지식 아카이브 구성">
+      <!-- Left: Open Editorial Manifesto & 3 Archive Index Pillars -->
+      <section class="archive-editorial" aria-label="블로그 아카이빙 핵심 가치">
+        <div class="arch-meta-row">
+          <span class="arch-eyebrow">
+            <span class="arch-eyebrow-dot" aria-hidden="true"></span>
+            KNOWLEDGE ARCHIVE
+          </span>
+          <span class="arch-meta-tag">2026 ECO-UP RECORD</span>
+        </div>
+
+        <div class="arch-double-rule" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </div>
+
+        <h2 class="arch-lead">배움의 순간을<br />지식의 기록으로.</h2>
+
+        <div class="arch-list">
+          <article class="arch-item" style="--item-delay: 0.18s;">
+            <div class="arch-item-index-col">
+              <span class="arch-num">01</span>
+              <div class="arch-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+              </div>
+            </div>
+            <div class="arch-copy">
+              <span class="arch-title">교육 콘텐츠의 재구성</span>
+              <span class="arch-desc">전문가 특강의 핵심 내용을 이해하기 쉽게 전달</span>
+            </div>
+          </article>
+
+          <article class="arch-item" style="--item-delay: 0.3s;">
+            <div class="arch-item-index-col">
+              <span class="arch-num">02</span>
+              <div class="arch-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="arch-copy">
+              <span class="arch-title">경험의 구체적인 기록</span>
+              <span class="arch-desc">국내외 프로그램의 활동 과정과 배움 공유</span>
+            </div>
+          </article>
+
+          <article class="arch-item" style="--item-delay: 0.42s;">
+            <div class="arch-item-index-col">
+              <span class="arch-num">03</span>
+              <div class="arch-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                  <line x1="12" y1="11" x2="12" y2="17"></line>
+                  <line x1="9" y1="14" x2="15" y2="14"></line>
+                </svg>
+              </div>
+            </div>
+            <div class="arch-copy">
+              <span class="arch-title">지속 가능한 정보 아카이브</span>
+              <span class="arch-desc">프로그램 종료 이후에도 다시 찾아볼 수 있는 기록 축적</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Right: Layered Desktop Archive Stack -->
+      <section class="archive-visual-stage" aria-label="네이버 블로그 아카이브 화면 영역">
+        <div class="archive-stack">
+          <div class="archive-sheet is-back" aria-hidden="true">
+            <div class="sheet-tab-strip">
+              <span>ARCHIVE · VOL. 03</span>
+              <span>SUSTAINABLE RECORD</span>
+            </div>
+          </div>
+
+          <div class="archive-sheet is-mid" aria-hidden="true">
+            <div class="sheet-tab-strip">
+              <span>ARCHIVE · VOL. 02</span>
+              <span>FIELD LOG</span>
+            </div>
+          </div>
+
+          <div class="archive-window">
+            <div class="window-bar">
+              <div class="window-dots" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+              <div class="window-address">blog.naver.com / yu_eco_up</div>
+              <span class="window-badge">ARCHIVE</span>
+            </div>
+
+            <div class="archive-viewport">
+              <img id="archivePreviewImg" src="images/blog-list.jpg" alt="영남대학교 에코업 네이버 블로그 아카이브" />
+            </div>
+
+            <div class="archive-index-bar" role="tablist" aria-label="블로그 아카이브 탭">
+              <button type="button" class="archive-chip is-active" data-src="images/blog-list.jpg" data-alt="영남대학교 에코업 네이버 블로그 전체 글 목록" role="tab" aria-selected="true">
+                <span class="archive-chip-tag">00</span>
+                <span class="archive-chip-name">전체 글 목록</span>
+              </button>
+              <button type="button" class="archive-chip" data-src="images/blog-post-1.jpg" data-alt="에코업 전문가 초청 특강 기록" role="tab" aria-selected="false">
+                <span class="archive-chip-tag">01</span>
+                <span class="archive-chip-name">전문가 특강</span>
+              </button>
+              <button type="button" class="archive-chip" data-src="images/blog-post-2.jpg" data-alt="한국환경공단 재직자 교육 기록" role="tab" aria-selected="false">
+                <span class="archive-chip-tag">02</span>
+                <span class="archive-chip-name">재직자 교육</span>
+              </button>
+              <button type="button" class="archive-chip" data-src="images/blog-post-3.jpg" data-alt="에코업 홍보 캠페인 활동 후기" role="tab" aria-selected="false">
+                <span class="archive-chip-tag">03</span>
+                <span class="archive-chip-name">홍보 캠페인</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="page-number" aria-label="슬라이드 7">07</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const PREV_SLIDE_URL = 'slide6.html';
+      const skyCanvas = document.getElementById('skyCanvas');
+      const skyCtx = skyCanvas.getContext('2d');
+
+      let sw = 0;
+      let sh = 0;
+      let dpr = 1;
+      let startAt = performance.now();
+      let bgStars = [];
+      let isContentRevealed = false;
+      let isTransitioning = false;
+
+      const archivePreviewImg = document.getElementById('archivePreviewImg');
+      const archiveTabs = Array.from(document.querySelectorAll('.archive-chip[data-src]'));
+
+      archiveTabs.forEach((tab) => {
+        tab.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const nextSrc = tab.getAttribute('data-src');
+          const nextAlt = tab.getAttribute('data-alt') || '';
+          if (!archivePreviewImg || !nextSrc || archivePreviewImg.getAttribute('src') === nextSrc) return;
+
+          archiveTabs.forEach((btn) => {
+            btn.classList.toggle('is-active', btn === tab);
+            btn.setAttribute('aria-selected', btn === tab ? 'true' : 'false');
+          });
+
+          archivePreviewImg.classList.add('is-switching');
+          setTimeout(() => {
+            archivePreviewImg.src = nextSrc;
+            archivePreviewImg.alt = nextAlt;
+            archivePreviewImg.classList.remove('is-switching');
+          }, 150);
+        });
+      });
+
+      function revealContent() {
+        if (isContentRevealed) return;
+        isContentRevealed = true;
+        document.body.classList.add('show-content');
+      }
+
+      function hideContent() {
+        if (!isContentRevealed) return false;
+        isContentRevealed = false;
+        document.body.classList.remove('show-content');
+        return true;
+      }
+
+      function buildSky() {
+        bgStars = [];
+        const count = Math.max(90, Math.min(200, Math.floor((sw * sh) / 14000)));
+        for (let i = 0; i < count; i++) {
+          bgStars.push({
+            x: Math.random() * sw,
+            y: Math.random() * sh,
+            r: 0.45 + Math.random() * 1.1,
+            alpha: 0.14 + Math.random() * 0.42,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.55 + Math.random() * 1.5
+          });
+        }
+      }
+
+      function resizeSky() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        sw = window.innerWidth;
+        sh = window.innerHeight;
+        skyCanvas.width = Math.floor(sw * dpr);
+        skyCanvas.height = Math.floor(sh * dpr);
+        skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildSky();
+      }
+
+      function drawSky(now) {
+        skyCtx.fillStyle = '#000000';
+        skyCtx.fillRect(0, 0, sw, sh);
+
+        const t = now * 0.001;
+        const fade = Math.min(1, Math.max(0, (now - startAt) / 1000));
+        for (let i = 0; i < bgStars.length; i++) {
+          const s = bgStars[i];
+          const a = s.alpha * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase)) * fade;
+          skyCtx.fillStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
+          skyCtx.beginPath();
+          skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          skyCtx.fill();
+        }
+        requestAnimationFrame(drawSky);
+      }
+
+      function goToPrevSlide() {
+        if (isTransitioning) return;
+        isTransitioning = true;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'slide-prev', from: 7 }, '*');
+          return;
+        }
+        document.body.classList.add('is-exiting');
+        setTimeout(() => {
+          window.location.href = PREV_SLIDE_URL;
+        }, 420);
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === 'Enter') {
+          e.preventDefault();
+          revealContent();
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+          e.preventDefault();
+          if (!hideContent()) {
+            goToPrevSlide();
+          }
+        }
+      });
+
+      window.addEventListener('click', () => {
+        revealContent();
+      });
+
+      window.addEventListener('resize', resizeSky);
+
+      resizeSky();
+      requestAnimationFrame(() => {
+        document.body.classList.add('is-ready');
+      });
+      requestAnimationFrame(drawSky);
+    })();
+  </script>
+</body>
+
+</html>
